@@ -1,7 +1,7 @@
 {
   "text": {
-    "app.title": "Water Layers — Dadu Plateau water and historical maps",
-    "app.short": "Water Layers",
+    "app.title": "Walking Silicon Urbanism: The Dadu Plateau and North Phoenix",
+    "app.short": "Silicon Urbanism",
     "app.description": "Taiwan's water resource GIS layers and a century of historical maps, in 2D and 3D. First theme: the Dadu Plateau, Taichung.",
     "a11y.map": "Map", "a11y.swipe": "Then-and-now divider", "a11y.theme": "Change theme", "a11y.mode": "View mode", "a11y.lang": "Language", "a11y.timeline": "Historical map years", "a11y.years": "Years", "a11y.panel": "Controls", "a11y.closePanel": "Close panel", "a11y.tabs": "Sections", "a11y.close": "Close",
     "tab.scenes": "Tour", "tab.layers": "Layers", "tab.view": "3D", "tab.profile": "Section", "tab.about": "About",

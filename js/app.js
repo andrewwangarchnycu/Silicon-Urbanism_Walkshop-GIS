@@ -145,7 +145,7 @@ async function fly({ ground, id, t, ...o }) {
   map.on('move', step); map.once('moveend', () => { map.off('move', step); if (mine === flight && performance.now() - t0 >= o.duration * .95) map.setCenterElevation(z); });
 }
 const fit = c => ({ ...c, zoom: c.zoom - (innerWidth < 600 ? .8 : 0) });
-const sheetPad = () => !S.tab ? { left: wide() ? 72 : 0, right: 0, top: 0, bottom: 0 } : wide() ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: $('#panel').offsetHeight };
+const sheetPad = () => !S.tab ? { left: wide() ? 72 : 0, right: 0, top: 0, bottom: 0 } : wide() ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: innerHeight > 480 ? $('#top').getBoundingClientRect().bottom : 0, bottom: $('#panel').offsetHeight };
 function buildings() {
   drop('bld');
   if (!S.bld || S.mode !== '3d') return;
@@ -416,7 +416,7 @@ function writeUrl() {
 map.on('moveend', save);
 
 $('#mode').onclick = e => { const m = e.target.dataset.mode; if (m && m !== S.mode) { S.scene = null; setMode(m); } };
-$('#themeTitle').textContent = theme.title; $('#themeSub').textContent = theme.subtitle;
+$('#themeSub').textContent = theme.subtitle;
 if (themes.length > 1) {
   const s = $('#themeSel'); s.hidden = false; s.innerHTML = themes.map(x => `<option value="${esc(x.id)}"${x.id === theme.id ? ' selected' : ''}>${esc(themeName(x))}</option>`).join('');
   s.onchange = () => { location.hash = 't=' + s.value; location.reload(); };
@@ -429,7 +429,7 @@ $('#langSel').onchange = e => { clearTimeout(saveT); if (ready) writeUrl(); swit
 map.on('load', () => {
   addIcons(map); ready = true; map.setPadding(sheetPad());
   if (innerWidth < 740) setTimeout(() => $('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
-  if (!hash.has('v')) { const s = theme.scenes.find(s => s.id === hash.get('s')); runScene(s?.id || theme.start); if (s) { openTab('scenes'); if (s.view) { const c = fit(s.view); const [x, y] = c.center; /* on a phone, fit between the top bar and the sheet */ map.jumpTo({ center: [x, y + (wide() ? 0 : .0045)], zoom: c.zoom - (wide() ? 0 : .7), pitch: 0, bearing: 0, padding: sheetPad() }); } } return; }
+  if (!hash.has('v')) { const s = theme.scenes.find(s => s.id === hash.get('s')); runScene(s?.id || theme.start); if (s) { openTab('scenes'); if (s.view) { const c = fit(s.view); const [x, y] = c.center; /* on a phone, fit between the top bar and the sheet */ map.jumpTo({ center: [x, y], zoom: c.zoom - (wide() ? 0 : 1.1), pitch: 0, bearing: 0, padding: sheetPad() }); } } return; }
   const v = hash.get('v').split(',').map(Number), num = (k, d, a, b) => { const n = Number(hash.get(k)); return hash.has(k) && n >= a && n <= b ? n : d; };
   S.ex = num('e', 3, 1, 5); S.histOp = num('o', .85, 0, 1); S.flood = ['200', '350', '500', '650'].includes(hash.get('f')) ? hash.get('f') : '650'; S.bld = hash.has('bld'); S.era = num('y', 5, 1, 5);
   if (BASES[hash.get('b')]) setBase(hash.get('b'));

@@ -1,7 +1,7 @@
 {
   "text": {
-    "app.title": "水圖層 — 大肚山水資源與百年歷史地圖",
-    "app.short": "水圖層",
+    "app.title": "矽城市走讀-大肚山台地與北鳳凰城",
+    "app.short": "矽城市走讀",
     "app.description": "臺灣水資源 GIS 圖層與百年歷史地圖，2D／3D 切換。第一個主題：臺中大肚山。",
     "a11y.map": "地圖", "a11y.swipe": "今昔對照分隔線", "a11y.theme": "切換主題", "a11y.mode": "檢視模式", "a11y.lang": "語言", "a11y.timeline": "歷史地圖年代", "a11y.years": "年代", "a11y.panel": "控制面板", "a11y.closePanel": "關閉面板", "a11y.tabs": "功能", "a11y.close": "關閉",
     "tab.scenes": "導覽", "tab.layers": "圖層", "tab.view": "立體", "tab.profile": "剖面", "tab.about": "說明",

@@ -1,5 +1,5 @@
 // App shell: network first, cache fallback. Map tiles: cache first, capped.
-const SHELL = 'shell-v7', TILES = 'tiles-v1', MAX = 1200;
+const SHELL = 'shell-v8', TILES = 'tiles-v1', MAX = 1200;
 const FILES = ['./', 'css/app.css', 'js/app.js', 'js/i18n.js', 'js/layers.js', 'js/osm.js', 'js/profile.js', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'themes/index.json', 'themes/dadu.json', 'data/catalog.json', 'data/legend.json', 'data/dadu-springs.geojson', 'data/dadu-walk.geojson', 'data/dadu-settlements.geojson', 'data/dadu-wells.geojson', 'data/dadu-flood.json', 'data/dadu-rivers.geojson', 'data/dadu-drains.geojson', 'data/dadu-dikes.geojson', 'data/dadu-stations.geojson', 'data/dadu-ctsp-water.geojson', 'data/dadu-ctsp-buildings.geojson'];
 // Languages: add each new folder's files here to make it available offline from the first visit.
 for (const l of ['zh-Hant', 'en']) FILES.push(`i18n/${l}/ui.json`, `i18n/${l}/manifest.webmanifest`);
