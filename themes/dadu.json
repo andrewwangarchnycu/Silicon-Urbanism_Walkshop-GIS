@@ -8,7 +8,10 @@
   "view3d": { "center": [120.57, 24.195], "zoom": 12.1, "pitch": 62, "bearing": 62 },
   "start": "springs",
   "walk": "d:walk",
+  "route": { "layer": "d:route", "rivers": "d:route-rivers", "start": "2026-12-13", "walkDay": 4, "days": [2, 3, 4, 5, 6] },
   "local": [
+    { "id": "d:route", "t": "七日走讀導覽：各站", "org": "步行工作坊", "style": "route", "file": "data/dadu-route.geojson" },
+    { "id": "d:route-rivers", "t": "七日走讀導覽：從山到海的河", "org": "OpenStreetMap", "style": "route-rivers", "file": "data/dadu-route-rivers.geojson" },
     { "id": "d:walk", "t": "12/16（三）大肚山水資源走讀路線", "org": "步行工作坊", "style": "walk", "file": "data/dadu-walk.geojson" },
     { "id": "d:springs", "t": "湧泉・水井・水堀（29 處）", "org": "臺中市政府都市發展局、工作坊補充", "style": "springs", "file": "data/dadu-springs.geojson" },
     { "id": "d:settlements", "t": "清代傳統聚落與取水方式（66 處）", "org": "田應平、陳瑩貞（2019）", "style": "settlements", "file": "data/dadu-settlements.geojson" },
@@ -63,6 +66,7 @@
     { "id": "ctsp-power", "t": "中科電力設施", "center": [120.611, 24.208], "zoom": 13.6, "pitch": 45, "bearing": 10, "ground": true }
   ],
   "scenes": [
+    { "id": "route", "t": "七日走讀全程", "d": "從水庫、科學園區與電廠，一路走到烏溪和濁水溪上游的部落。", "mode": "2d", "hist": null, "layers": ["d:route-rivers", "d:walk", "d:route"], "base": "gray", "view": { "center": [120.88, 24.17], "zoom": 9.6 } },
     { "id": "walk", "t": "12/16 走讀路線", "d": "五個中巴停車點，從山頂的水堀與古井，一路走到山腳的湧泉和溪流。", "mode": "2d", "hist": null, "layers": ["d:springs", "d:walk"], "base": "osm", "view": { "center": [120.5715, 24.188], "zoom": 12.4 } },
     { "id": "springs", "t": "湧泉與老聚落", "d": "把 1904 年臺灣堡圖鋪在地形上，看湧泉、水井、水堀落在台地的哪個高度。", "mode": "3d", "hist": "h:JM20K_1904", "histOp": 0.85, "layers": ["d:springs"], "base": "photo", "cam": 0 },
     { "id": "settle", "t": "先民怎麼找水", "d": "66 個清代聚落依取水方式標示：山腳靠湧泉，緩坡鑿井，山頂挖埤塘，平地引圳。可在圖層面板依年代逐步顯示。", "mode": "3d", "hist": "h:JM20K_1904", "histOp": 0.6, "layers": ["d:settlements"], "base": "photo", "cam": 0 },

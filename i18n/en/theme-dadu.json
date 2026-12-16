@@ -2,6 +2,8 @@
   "title": "Dadu Plateau",
   "subtitle": "Dadushan, Taichung",
   "local": {
+    "d:route": "Seven-day guide: stops",
+    "d:route-rivers": "Seven-day guide: rivers from mountain to sea",
     "d:walk": "Dadushan water walk, Wed 16 Dec",
     "d:springs": "Springs, wells and ponds (29 sites)",
     "d:settlements": "Qing-era settlements and their water (66 sites)",
@@ -20,6 +22,7 @@
   "presets": { "shalu-basin": "Shalu to Taichung Basin", "qingshui-daya": "Qingshui to Daya", "longjing-wuri": "Longjing to Wuri", "north-south": "Along the plateau, north to south" },
   "cameras": { "ctsp-in": "Science park water supply routes", "ctsp-power": "Science park power", "power": "Central Taiwan power", "tpp": "Taichung Power Plant", "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin", "chen": "Chen Family Pond", "ctsp": "Science park, Taichung", "ctsp-out": "Park outfall and the Wu River" },
   "scenes": {
+    "route": { "t": "The whole seven-day route", "d": "From a reservoir, science park and power plant to villages in the upper Wu and Zhuoshui river basins." },
     "walk": { "t": "Water walk, 16 Dec", "d": "Five minibus stops, from ponds and old wells on the hilltop down to the springs and creek at its foot." },
     "springs": { "t": "Springs and old settlements", "d": "Drape the 1904 Taiwan Baotu map over the terrain and see how high on the plateau the springs, wells and ponds lie." },
     "settle": { "t": "How settlers found water", "d": "Sixty-six Qing-era settlements by water source: springs at the foot, wells on the gentle slopes, ponds on top, canals on the plain. Step through the periods in the Layers panel." },

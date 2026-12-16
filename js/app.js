@@ -1,4 +1,4 @@
-import { CTSP, CTSP_LINE, CTSP_ZONE, CTSP_POWER, CTSP_POWER_LINE, POWER, POWER_SUB, POWER_LINE, POWER_BLD, WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayers, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { ROUTE_RIVER, CTSP, CTSP_LINE, CTSP_ZONE, CTSP_POWER, CTSP_POWER_LINE, POWER, POWER_SUB, POWER_LINE, POWER_BLD, WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayers, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
 import { t, field, value, lang, languages, layerTitle, themeName, localizeTheme, applyStatic, switchTo, loadData } from './i18n.js';
 import { PATHS } from './osm.js';
 import { elevation, buildProfile, drawProfile } from './profile.js';
@@ -19,6 +19,7 @@ const entries = new Map();
 for (const l of theme.local) entries.set(l.id, { ...l, g: 'theme', k: 'local', water: 1, [theme.coverageFlag]: 1 });
 for (const l of [...catalog, ...store.get('custom', [])]) entries.set(l.id, l);
 
+const route = theme.route ? await loadData(entries.get(theme.route.layer)).then(d => d.features).catch(() => null) : null;
 const walk = entries.has(theme.walk) ? await loadData(entries.get(theme.walk)).then(d => d.features).catch(() => null) : null;
 
 const S = { mode: '3d', base: 'photo', hist: null, histOp: .85, layers: [], ex: 3, flood: '650', era: 5, bld: false, cmp: null, scene: null, tab: null, all: false, q: '', open: new Set(['theme']), line: theme.profile.line, bad: new Set() };
@@ -140,7 +141,7 @@ let flight = 0;
 async function fly({ ground, id, t, ...o }) {
   const mine = ++flight, z = ground && S.mode === '3d' ? await elevation(...o.center).catch(() => 0) * S.ex : 0; if (mine !== flight) return;
   const from = map.getCenterElevation(), t0 = performance.now(), step = () => map.transform.setElevation(from + (z - from) * Math.min(1, (performance.now() - t0) / o.duration));
-  map.stop(); map.flyTo(o);
+  map.stop(); map.flyTo({ padding: sheetPad(), ...o });
   if (S.mode !== '3d') return;
   map.on('move', step); map.once('moveend', () => { map.off('move', step); if (mine === flight && performance.now() - t0 >= o.duration * .95) map.setCenterElevation(z); });
 }
@@ -244,6 +245,7 @@ function keyFor(e) {
   if (e.style === 'flood') return floodPick() + floodKey();
   if (e.style === 'wells') return wellKey();
   if (e.style.startsWith('power')) return powerKey(e.style === 'power-buildings');
+  if (e.style === 'route-rivers') return riverKey();
   if (e.style === 'ctsp-power') return ctspPowerKey();
   if (e.style.startsWith('ctsp')) return ctspKey(e.style === 'ctsp-buildings');
   if (e.k === 'wra') { const g = (legend[e.id.slice(2)] || []).filter(x => x[1]); return g.length ? `<div class="legend">${g.map(x => `<span><img alt="" src="data:image/png;base64,${x[1]}">${esc(x[0])}</span>`).join('')}</div>` : ''; }
@@ -253,11 +255,30 @@ function keyFor(e) {
 const notesHtml = () => !theme.notes ? '' : `<h3>${t('notes.title')}</h3><p class="note">${t('notes.intro')}</p>` + theme.notes.map((n, i) => `<details class="grp hist"><summary><span><small>${esc(n.y)}</small>${esc(n.t)}</span></summary><p>${esc(n.d)}</p><div class="row"><button class="pill" data-note="${i}">${t('notes.go')}</button><small>${esc(t('notes.page', { p: n.p }))}</small></div></details>`).join('') + `<p class="note">${t('notes.source')}: <a href="${esc(theme.notesSource.u)}" target="_blank" rel="noopener">${esc(theme.notesSource.t)}</a></p>`;
 const ll = f => [...f.geometry.coordinates].reverse().join(), gmaps = q => 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: 1, travelmode: 'driving', ...q });
 const navLink = (href, key) => `<a class="pill" href="${esc(href)}" target="_blank" rel="noopener">${t(key)}</a>`;
-const walkHtml = () => !walk ? '' : `<h3>${esc(entries.get(theme.walk).t)}</h3><div class="chips"><button class="pill" data-scene="walk" aria-pressed="${S.scene === 'walk'}">${t('walk.show')}</button>${navLink(gmaps({ origin: ll(walk[0]), destination: ll(walk.at(-1)), waypoints: walk.slice(1, -1).map(ll).join('|') }), 'walk.all')}<button class="pill" data-base="osm" aria-pressed="${S.base === 'osm'}">${t('walk.trails')}</button></div>${pathKey()}` +
-  walk.map((f, i) => { const p = f.properties; return `<details class="grp hist"><summary><span><small>${esc(t('walk.meta', { n: p._n, kind: value(p.kind), z: p['海拔'] }))}</small>${esc(p.name)}</span></summary><p>${esc(p['簡介'])}</p><p><b>${t('walk.near')}</b><br>${esc(p['附近資料點']).replace(/\n/g, '<br>')}</p>${p['備註'] ? `<p class="note">${esc(p['備註'])}</p>` : ''}<div class="row"><button class="pill" data-stop="${i}">${t('walk.go')}</button>${navLink(gmaps({ destination: ll(f) }), 'walk.nav')}</div></details>`; }).join('') + `<p class="note">${t('walk.note')}</p><h3>${t('walk.more')}</h3>`;
+const walkHtml = () => !walk ? '' : `${route ? '' : `<h3>${esc(entries.get(theme.walk).t)}</h3>`}<div class="chips"><button class="pill" data-scene="walk" aria-pressed="${S.scene === 'walk'}">${t('walk.show')}</button>${navLink(gmaps({ origin: ll(walk[0]), destination: ll(walk.at(-1)), waypoints: walk.slice(1, -1).map(ll).join('|') }), 'walk.all')}<button class="pill" data-base="osm" aria-pressed="${S.base === 'osm'}">${t('walk.trails')}</button></div>${pathKey()}` +
+  walk.map((f, i) => { const p = f.properties; return `<details class="grp hist"><summary><span><small>${esc(t('walk.meta', { n: p._n, kind: value(p.kind), z: p['海拔'] }))}</small>${esc(p.name)}</span></summary><p>${esc(p['簡介'])}</p><p><b>${t('walk.near')}</b><br>${esc(p['附近資料點']).replace(/\n/g, '<br>')}</p>${p['備註'] ? `<p class="note">${esc(p['備註'])}</p>` : ''}<div class="row"><button class="pill" data-stop="${i}">${t('walk.go')}</button>${navLink(gmaps({ destination: ll(f) }), 'walk.nav')}</div></details>`; }).join('') + `<p class="note">${t('walk.note')}</p>${route ? '' : `<h3>${t('walk.more')}</h3>`}`;
+
+/* ---------- multi-day guide: today's day starts open; opening the walk scene opens the walk's day ---------- */
+const R = theme.route, openDays = new Set();
+const dayDate = n => new Date(Date.parse(R.start + 'T12:00:00+08:00') + (n - 1) * 864e5);
+if (route) { const today = R.days.find(n => Math.abs(dayDate(n) - Date.now()) < 12 * 36e5); if (today) openDays.add(today); }
+const riverKey = () => `<div class="legend">${Object.entries(ROUTE_RIVER).map(([k, c]) => strokeKey({ c, w: 4 }, t('route.' + k))).join('')}</div>`;
+const refsHtml = p => `<p><b>${t('route.refs')}</b></p><ul class="refs">${p._refs.map((r, i) => `<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(p._rt?.[i] ?? r.t)}</a></li>`).join('')}</ul>`;
+const part = (p, k) => `<p><b>${esc(field(k))}</b><br>${esc(p[k])}</p>`;
+const stopHtml = f => {
+  const p = f.properties;
+  return `<details class="grp hist"><summary><span><small>${esc(p._tag)} · ${esc(value(p['類型']))}</small>${esc(p.name)}</span></summary><p>${esc(p['簡介'])}</p>${part(p, '現場看什麼')}${part(p, '想一想')}${refsHtml(p)}${p._approx ? `<p class="note">${t('route.approx')}</p>` : ''}` +
+    `<div class="row wrap"><button class="pill" data-rstop="${esc(f.id)}">${t('walk.go')}</button>${p._scene ? `<button class="pill" data-scene="${esc(p._scene)}">${t('route.scene')}</button>` : ''}${p._approx ? '' : navLink(gmaps({ destination: ll(f) }), 'walk.nav')}</div></details>`;
+};
+const dayStops = n => route.filter(f => f.properties._d === n);
+const dayName = n => dayDate(n).toLocaleDateString(lang.htmlLang, { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'Asia/Taipei' });
+const routeHtml = () => `<h3>${t('route.title')}</h3><p class="note">${t('route.intro')}</p><div class="chips"><button class="pill" data-scene="route" aria-pressed="${S.scene === 'route'}">${t('route.show')}</button></div>${riverKey()}` +
+  R.days.map(n => `<details class="grp day" data-day="${n}"${openDays.has(n) ? ' open' : ''}><summary><span><small>${esc(t('route.day', { n, date: dayName(n) }))}</small>${t('route.day' + n)}</span></summary><div class="inday">${n === R.walkDay ? walkHtml() : `<div class="chips"><button class="pill" data-rday="${n}">${t('route.map')}</button></div>` + dayStops(n).map(stopHtml).join('')}</div></details>`).join('') +
+  `<p class="note">${t('route.note')}</p><h3>${t('walk.more')}</h3>`;
+const enterRoute = () => { stop(); closeCard(); S.scene = null; setHist(null); for (const l of [R.rivers, R.layer]) if (!S.layers.some(x => x.id === l)) toggleLayer(l); };
 const PANELS = {
-  scenes: () => walkHtml() + `<p class="note">${t('scenes.intro')}</p>` +
-    theme.scenes.filter(s => s.id !== 'walk' || !walk).map(s => `<button class="scene" data-scene="${s.id}" aria-pressed="${S.scene === s.id}"><b>${esc(s.t)}<i>${s.mode.toUpperCase()}</i></b><span>${esc(s.d)}</span></button>`).join('') +
+  scenes: () => (route ? routeHtml() : walkHtml()) + `<p class="note">${t('scenes.intro')}</p>` +
+    theme.scenes.filter(s => (s.id !== 'walk' || !walk) && (s.id !== 'route' || !route)).map(s => `<button class="scene" data-scene="${s.id}" aria-pressed="${S.scene === s.id}"><b>${esc(s.t)}<i>${s.mode.toUpperCase()}</i></b><span>${esc(s.d)}</span></button>`).join('') +
     `<div class="chips" style="margin-top:14px"><button class="btn alt" data-act="share">${t('scenes.share')}</button></div>` + notesHtml(),
 
   layers: () => `${S.layers.length ? `<h3>${t('layers.active')}</h3>` + [...S.layers].reverse().map(l => { const e = entries.get(l.id); return `<div class="act"><div class="row"><span>${esc(e.t)}${S.bad.has(l.id) ? '<br><span class="bad">' + t('layers.bad') + '</span>' : ''}</span><input type="range" min="5" max="100" value="${l.op * 100}" data-op="${esc(l.id)}" aria-label="${esc(t('layers.opacity', { name: e.t }))}"><button class="icon" data-layer="${esc(l.id)}" aria-label="${esc(t('layers.remove', { name: e.t }))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${keyFor(e)}</div>`; }).join('') : ''}
@@ -296,6 +317,7 @@ function listLayers() {
   $('#list').querySelectorAll('details').forEach(d => d.ontoggle = () => { if (!S.q) S.open[d.open ? 'add' : 'delete'](d.dataset.g); });
 }
 
+body.addEventListener('toggle', ev => { const n = +ev.target.dataset?.day; if (n) openDays[ev.target.open ? 'add' : 'delete'](n); }, true);
 body.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.layer) { toggleLayer(d.layer); renderPanel(); }
@@ -303,6 +325,18 @@ body.addEventListener('click', async ev => {
   else if (d.all) { S.all = d.all === '1'; renderPanel(); }
   else if (d.flood) { S.flood = d.flood; const l = S.layers.find(l => l.id === 'd:flood'); if (l) showLayer(l); renderPanel(); save(); }
   else if (d.era) { S.era = +d.era; const l = S.layers.find(l => l.id === 'd:settlements'); if (l) showLayer(l); renderPanel(); save(); }
+  else if (d.rday) {
+    enterRoute(); const c = dayStops(+d.rday).map(f => f.geometry.coordinates), xs = c.map(p => p[0]), ys = c.map(p => p[1]);
+    renderPanel(); if (!wide()) openTab(null);
+    // Fit by hand: fitBounds would add its margins to the padding the open sheet already set.
+    const box = map.getContainer(), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], mid = (y0 + y1) / 2;
+    const px = (deg, room) => Math.log2(room * 360 / (512 * Math.max(deg, 1e-4)));
+    fly({ center: [(x0 + x1) / 2, mid - (wide() ? 0 : (y1 - y0) * .08)], zoom: Math.min(14, px(x1 - x0, box.clientWidth - (wide() ? 560 : 130)), px((y1 - y0) / Math.cos(mid * Math.PI / 180), box.clientHeight - 330)) - (S.mode === '3d' ? .7 : 0), duration: 2000, pitch: S.mode === '3d' ? 45 : 0, ground: true });
+  }
+  else if (d.rstop) {
+    enterRoute(); if (!wide()) openTab(null);
+    fly({ center: route.find(f => f.id === d.rstop).geometry.coordinates, zoom: 14.5, duration: 2200, ground: true });
+  }
   else if (d.stop) {
     // Entering the walk from a stop: use the walk's own base map. Later choices are kept.
     if (!S.layers.some(x => x.id === theme.walk)) { const s = theme.scenes.find(x => x.id === 'walk'); stop(); if (s && S.base !== s.base) setBase(s.base); setHist(s?.hist ?? null); renderPanel(); }
@@ -337,7 +371,7 @@ body.addEventListener('submit', ev => {
 });
 
 function runScene(id) {
-  const s = theme.scenes.find(x => x.id === id); stop(); if (S.tab && !wide()) openTab(null);
+  const s = theme.scenes.find(x => x.id === id); stop(); closeCard(); if (id === 'walk' && route) openDays.add(R.walkDay); if (S.tab && !wide()) openTab(null);
   S.histOp = s.histOp ?? S.histOp; if (s.flood) S.flood = s.flood; S.era = 5;
   if (S.base !== s.base) setBase(s.base);
   setHist(s.hist); setMode(s.mode, s.mode === '3d' ? (s.cam != null ? theme.cameras[s.cam] : theme.view3d) : { ...(s.view || theme.view2d), pitch: 0, bearing: 0 });
@@ -392,7 +426,7 @@ map.on('click', async ev => {
   const wra = S.layers.filter(l => entries.get(l.id)?.k === 'wra');
   if (!found.length && !wra.length) return closeCard();
   const r = ++cardRun, sec = f => { const e = entries.get(f.source.replace(/3$/, '')); return e?.style === 'flood' ? `<h3>${t('card.flood', { depth: FLOOD[f.properties.c - 1][0] })}</h3><p class="note">${t('card.floodNote', { mm: S.flood })}</p>` : `<h3>${esc(f.properties.name || e?.t)}</h3><dl>${rows(f.properties)}</dl>${nav(f)}`; };
-  const nav = f => f.source === theme.walk ? `<div class="row">${navLink(gmaps({ destination: ll(f.properties._n ? walk[f.properties._n - 1] : f) }), 'walk.nav')}</div>` : '';
+  const nav = f => route && f.source === R.layer ? refsHtml(route.find(x => x.properties._tag === f.properties._tag).properties) : f.source === theme.walk ? `<div class="row">${navLink(gmaps({ destination: ll(f.properties._n ? walk[f.properties._n - 1] : f) }), 'walk.nav')}</div>` : '';
   // A tall icon or column is tapped away from its ground point, so report the feature's own position.
   const at = found[0]?.geometry.type === 'Point' ? found[0].geometry.coordinates : [lng, lat];
   const first = found[0], flat = first && entries.get(first.source.replace(/3$/, ''))?.style !== 'flood';
@@ -437,7 +471,7 @@ $('#langSel').onchange = e => { clearTimeout(saveT); if (ready) writeUrl(); swit
 map.on('load', () => {
   addIcons(map); ready = true; map.setPadding(sheetPad());
   if (innerWidth < 740) setTimeout(() => $('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
-  if (!hash.has('v')) { const s = theme.scenes.find(s => s.id === hash.get('s')); runScene(s?.id || theme.start); if (s) { openTab('scenes'); if (s.view) { const c = fit(s.view); const [x, y] = c.center; /* on a phone, fit between the top bar and the sheet */ map.jumpTo({ center: [x, y + (wide() ? 0 : .0045)], zoom: c.zoom - (wide() ? 0 : .7), pitch: 0, bearing: 0, padding: sheetPad() }); } } return; }
+  if (!hash.has('v')) { const s = theme.scenes.find(s => s.id === hash.get('s')); runScene(s?.id || theme.start); if (s) { openTab('scenes'); if (s.id === 'walk' && route) body.querySelector(`[data-day="${R.walkDay}"]`)?.scrollIntoView(); if (s.view) { const c = fit(s.view); const [x, y] = c.center; /* on a phone, fit between the top bar and the sheet */ map.jumpTo({ center: [x, y + (wide() ? 0 : .0045)], zoom: c.zoom - (wide() ? 0 : .7), pitch: 0, bearing: 0, padding: sheetPad() }); } } return; }
   const v = hash.get('v').split(',').map(Number), num = (k, d, a, b) => { const n = Number(hash.get(k)); return hash.has(k) && n >= a && n <= b ? n : d; };
   S.ex = num('e', 3, 1, 5); S.histOp = num('o', .85, 0, 1); S.flood = ['200', '350', '500', '650'].includes(hash.get('f')) ? hash.get('f') : '650'; S.bld = hash.has('bld'); S.era = num('y', 5, 1, 5);
   if (BASES[hash.get('b')]) setBase(hash.get('b'));

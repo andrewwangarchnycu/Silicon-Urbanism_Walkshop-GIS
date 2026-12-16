@@ -91,6 +91,8 @@ export const CTSP_LINE = { main: { c: '#b3261e', w: 4, dash: [2, 1] }, sewer: { 
 export const CTSP_ZONE = { wzone: 'rgba(47,143,208,.45)' };
 export const CTSP_POWER = { ehv: '#b3124f', dsub: '#5f7480', pzone: 'rgba(179,18,79,.4)', pplan: 'rgba(242,194,48,.55)', ptunnel: 'rgba(224,123,0,.7)' };
 export const CTSP_POWER_LINE = { l345: { c: '#b3124f', w: 3.5 }, l161: { c: '#7a4b9a', w: 2.5 }, range: { c: '#14272e', w: 2.5, dash: [3, 1.5] } };
+export const ROUTE_STOP = '#a3320b';
+export const ROUTE_RIVER = { supply: '#1450c8', wu: '#0f8a6d', zhuoshui: '#7a4b9a' };
 const byKey = o => ['match', ['get', '_k'], ...Object.entries(o).flat(), '#888'];
 function ctsp(e, src, is3d) {
   const line = { 'line-cap': 'butt', 'line-join': 'round' };
@@ -146,7 +148,7 @@ function power(map, e, src, is3d, d) {
     out.push(['a-3d', { id: src + '/b', type: 'fill-extrusion', source: src + '3', maxzoom: 12.2, paint: { 'fill-extrusion-color': byKey(POWER), 'fill-extrusion-height': ['*', ['get', '_mw'], POWER_X], 'fill-extrusion-opacity': .88 } }]);
   }
   const square = (id, filter, size, extra) => ['a-top', { id: src + id, type: 'symbol', source: src, filter, ...extra, layout: label(12, { 'icon-image': ['concat', 'sub-', ['get', '_k']], 'icon-size': size, 'icon-allow-overlap': true, 'text-offset': [0, .9], 'text-max-width': 8 }), paint: halo }];
-  out.push(square('/d', small, ['interpolate', ['linear'], ['zoom'], 10.5, .18, 14, .36], { minzoom: 10.5 }), square('/e', subs, ['interpolate', ['linear'], ['zoom'], 8, .26, 13, .5], {}),
+  out.push(square('/d', small, ['interpolate', ['linear'], ['zoom'], 10.5, .18, 14, .36], { minzoom: 10 }), square('/e', subs, ['interpolate', ['linear'], ['zoom'], 8, .26, 13, .5], {}),
     ['a-top', { id: src + '/a', type: 'circle', source: src, filter: plant, paint: { 'circle-color': byKey(POWER), 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', '_mw']], 1, 6, 77, 17], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }],
     ['a-top', { id: src + '/l', type: 'symbol', source: src, filter: plant, layout: label(13, { 'symbol-sort-key': ['-', 0, ['get', '_mw']], 'text-max-width': 9, 'text-offset': [0, 1], 'text-field': ['concat', ['get', 'name'], ['case', ['has', '裝置容量_MW'], ['concat', '\n', ['to-string', ['get', '裝置容量_MW']], ' MW'], '']] }), paint: halo }]);
   return out;
@@ -175,15 +177,25 @@ export async function addLocal(map, e, st) {
     out.push(['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 13, layout: label(12, { 'text-field': ['concat', ['get', 'name'], ['case', ['has', 'depth'], ['concat', '  ', ['to-string', ['get', 'depth']], ' m'], '']] }), paint: halo }]);
     return out;
   }
+  if (e.style === 'route-rivers') return [
+    ['a-line', { id: src + '/c', type: 'line', source: src, metadata: { quiet: true }, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 5.5, 'line-opacity': .75 } }],
+    ['a-line', { id: src + '/a', type: 'line', source: src, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': byKey(ROUTE_RIVER), 'line-width': 3 } }],
+    ['a-top', { id: src + '/l', type: 'symbol', source: src, layout: label(13, { 'symbol-placement': 'line', 'text-anchor': 'center', 'text-offset': [0, .9], 'symbol-spacing': 400 }), paint: halo }]
+  ];
+  if (e.style === 'route') return [
+    ['a-walk', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': ROUTE_STOP, 'circle-radius': ['step', ['zoom'], 8, 10, 16], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } }],
+    ['a-walk', { id: src + '/n', type: 'symbol', source: src, minzoom: 10, layout: { 'text-field': ['get', '_tag'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#fff' } }],
+    ['a-walk', { id: src + '/l', type: 'symbol', source: src, layout: label(14, { 'text-offset': [0, 1.2], 'text-max-width': 9 }), paint: { ...halo, 'text-halo-width': 2 } }]
+  ];
   if (e.style === 'walk') {
     // The line only links stops in order, so it is dashed and takes no taps.
     if (!map.getSource(src + '3')) map.addSource(src + '3', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d.features.map(f => f.geometry.coordinates) } } });
     return [
       ['a-line', { id: src + '/c', type: 'line', source: src + '3', metadata: { quiet: true }, paint: { 'line-color': '#fff', 'line-width': 6, 'line-opacity': .8 } }],
       ['a-line', { id: src + '/d', type: 'line', source: src + '3', metadata: { quiet: true }, paint: { 'line-color': '#14272e', 'line-width': 3, 'line-dasharray': [2, 1.5] } }],
-      ['a-walk', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': '#14272e', 'circle-radius': 15, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } }],
-      ['a-walk', { id: src + '/n', type: 'symbol', source: src, layout: { 'text-field': ['to-string', ['get', '_n']], 'text-font': ['Noto Sans Regular'], 'text-size': 16, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#fff' } }],
-      ['a-walk', { id: src + '/l', type: 'symbol', source: src, layout: label(15, { 'text-offset': [0, 1.2], 'text-allow-overlap': true }), paint: { ...halo, 'text-halo-width': 2 } }]
+      ['a-walk', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': '#14272e', 'circle-radius': ['step', ['zoom'], 7, 10, 15], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } }],
+      ['a-walk', { id: src + '/n', type: 'symbol', source: src, minzoom: 10, layout: { 'text-field': ['to-string', ['get', '_n']], 'text-font': ['Noto Sans Regular'], 'text-size': 16, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#fff' } }],
+      ['a-walk', { id: src + '/l', type: 'symbol', source: src, minzoom: 10, layout: label(15, { 'text-offset': [0, 1.2], 'text-allow-overlap': true }), paint: { ...halo, 'text-halo-width': 2 } }]
     ];
   }
   if (e.style === 'settlements') {
