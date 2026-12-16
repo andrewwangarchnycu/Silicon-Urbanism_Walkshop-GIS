@@ -28,7 +28,7 @@ for l in idx['languages']:
     compare(i, 'layers', layers, set(load('i18n', i, 'layers.json') or {}))
     for th in load('themes', 'index.json'):
         t = load('themes', th['id'] + '.json'); o = load('i18n', i, f'theme-{th["id"]}.json') or {}
-        for sec, items in (('local', t['local']), ('presets', t['profile']['presets']), ('cameras', t['cameras']), ('scenes', t['scenes'])):
+        for sec, items in (('local', t['local']), ('presets', t['profile']['presets']), ('cameras', t['cameras']), ('scenes', t['scenes']), ('notes', t.get('notes', []))):
             compare(i, f'theme-{th["id"]}.{sec}', {x['id'] for x in items}, set(o.get(sec, {})))
         d = load('i18n', i, f'data-{th["id"]}.json') or {}
         for lay in t['local']:

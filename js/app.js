@@ -1,4 +1,4 @@
-import { WRA, BASES, DEM, WELL, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayer, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayer, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
 import { t, field, value, lang, languages, layerTitle, themeName, localizeTheme, applyStatic, switchTo } from './i18n.js';
 import { elevation, buildProfile, drawProfile } from './profile.js';
 
@@ -18,7 +18,7 @@ const entries = new Map();
 for (const l of theme.local) entries.set(l.id, { ...l, g: 'theme', k: 'local', water: 1, [theme.coverageFlag]: 1 });
 for (const l of [...catalog, ...store.get('custom', [])]) entries.set(l.id, l);
 
-const S = { mode: '3d', base: 'photo', hist: null, histOp: .85, layers: [], ex: 3, flood: '650', bld: false, cmp: null, scene: null, tab: null, all: false, q: '', open: new Set(['theme']), line: theme.profile.line, bad: new Set() };
+const S = { mode: '3d', base: 'photo', hist: null, histOp: .85, layers: [], ex: 3, flood: '650', era: 5, bld: false, cmp: null, scene: null, tab: null, all: false, q: '', open: new Set(['theme']), line: theme.profile.line, bad: new Set() };
 
 /* ---------- map ---------- */
 const map = new maplibregl.Map({
@@ -113,7 +113,7 @@ function setMode(m, cam) {
   if (mapB) terrain(mapB);
   if (changed) S.layers.filter(l => entries.get(l.id)?.k === 'local').forEach(showLayer);
   relief(); buildings();
-  if (cam) map.flyTo({ ...fit(cam), duration: 2200 });
+  if (cam) fly({ ...fit(cam), duration: 2200 });
   else if (changed) map.easeTo(m === '3d' ? { pitch: 62, bearing: theme.view3d.bearing, duration: 1100 } : { pitch: 0, bearing: 0, duration: 900 });
   if (S.tab === 'view') renderPanel();
   save();
@@ -131,6 +131,16 @@ function relief() {
   map.addLayer({ id: 'shade', type: 'hillshade', source: 'dem2', paint: { 'hillshade-exaggeration': .55, 'hillshade-shadow-color': '#22343b', 'hillshade-highlight-color': '#ffffff', 'hillshade-illumination-direction': 315 } }, 'a-raster');
 }
 // Theme cameras are framed for a tablet; back off on narrow screens.
+// With terrain on, MapLibre 5.24 drops the centre elevation it works out during a flight, so close-ups of high
+// ground end up aimed past their target. Carry it ourselves. `ground` aims at the surface; other cameras at sea level.
+let flight = 0;
+async function fly({ ground, id, t, ...o }) {
+  const mine = ++flight, z = ground && S.mode === '3d' ? await elevation(...o.center).catch(() => 0) * S.ex : 0; if (mine !== flight) return;
+  const from = map.getCenterElevation(), t0 = performance.now(), step = () => map.transform.setElevation(from + (z - from) * Math.min(1, (performance.now() - t0) / o.duration));
+  map.stop(); map.flyTo(o);
+  if (S.mode !== '3d') return;
+  map.on('move', step); map.once('moveend', () => { map.off('move', step); if (mine === flight && performance.now() - t0 >= o.duration * .95) map.setCenterElevation(z); });
+}
 const fit = c => ({ ...c, zoom: c.zoom - (innerWidth < 600 ? .8 : 0) });
 const sheetPad = () => !S.tab ? { left: wide() ? 72 : 0, right: 0, top: 0, bottom: 0 } : wide() ? { left: 420, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: $('#panel').offsetHeight };
 function buildings() {
@@ -142,7 +152,7 @@ function buildings() {
 
 /* ---------- compare ---------- */
 let mapB = null, split = .5, syncing = false;
-const cam = m => ({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), padding: m.getPadding() });
+const cam = m => ({ center: m.getCenter(), zoom: m.getZoom(), bearing: m.getBearing(), pitch: m.getPitch(), elevation: m.getCenterElevation(), padding: m.getPadding() });
 function link(a, b) { a.on('move', () => { if (syncing || !mapB) return; syncing = true; b().jumpTo(cam(a)); syncing = false; }); }
 function setCompare(base) {
   S.cmp = base; $('#cmp').setAttribute('aria-pressed', !!base);
@@ -216,17 +226,20 @@ const lyr = e => {
 const floodKey = () => `<div class="legend">${FLOOD.map(f => `<span><i style="background:${f[2]}"></i>${f[0]}</span>`).join('')}</div>`;
 const wellKey = () => `<div class="legend">${Object.values(WELL).map(w => `<span><i class="dot" style="background:${w.c}"></i>${w.t}</span>`).join('')}</div>`;
 const floodPick = () => `<div class="chips" role="group" aria-label="${t('flood.rain')}">${['200', '350', '500', '650'].map(v => `<button class="pill" data-flood="${v}" aria-pressed="${S.flood === v}">${v} mm</button>`).join('')}</div>`;
+const settleKey = () => `<div class="chips" role="group" aria-label="${t('era.label')}">${[1, 2, 3, 4, 5].map(v => `<button class="pill" data-era="${v}" aria-pressed="${S.era === v}">${t('era.' + v)}</button>`).join('')}</div><div class="legend">${Object.values(SETTLE).map(s => `<span><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><path d="${s.d}" fill="${s.c}"/></svg>${s.t}</span>`).join('')}</div>`;
 function keyFor(e) {
+  if (e.style === 'settlements') return settleKey();
   if (e.style === 'flood') return floodPick() + floodKey();
   if (e.style === 'wells') return wellKey();
   if (e.k === 'wra') { const g = (legend[e.id.slice(2)] || []).filter(x => x[1]); return g.length ? `<div class="legend">${g.map(x => `<span><img alt="" src="data:image/png;base64,${x[1]}">${esc(x[0])}</span>`).join('')}</div>` : ''; }
   return '';
 }
 
+const notesHtml = () => !theme.notes ? '' : `<h3>${t('notes.title')}</h3><p class="note">${t('notes.intro')}</p>` + theme.notes.map((n, i) => `<details class="grp hist"><summary><span><small>${esc(n.y)}</small>${esc(n.t)}</span></summary><p>${esc(n.d)}</p><div class="row"><button class="pill" data-note="${i}">${t('notes.go')}</button><small>${esc(t('notes.page', { p: n.p }))}</small></div></details>`).join('') + `<p class="note">${t('notes.source')}: <a href="${esc(theme.notesSource.u)}" target="_blank" rel="noopener">${esc(theme.notesSource.t)}</a></p>`;
 const PANELS = {
   scenes: () => `<p class="note">${t('scenes.intro')}</p>` +
     theme.scenes.map(s => `<button class="scene" data-scene="${s.id}" aria-pressed="${S.scene === s.id}"><b>${esc(s.t)}<i>${s.mode.toUpperCase()}</i></b><span>${esc(s.d)}</span></button>`).join('') +
-    `<div class="chips" style="margin-top:14px"><button class="btn alt" data-act="share">${t('scenes.share')}</button></div>`,
+    `<div class="chips" style="margin-top:14px"><button class="btn alt" data-act="share">${t('scenes.share')}</button></div>` + notesHtml(),
 
   layers: () => `${S.layers.length ? `<h3>${t('layers.active')}</h3>` + [...S.layers].reverse().map(l => { const e = entries.get(l.id); return `<div class="act"><div class="row"><span>${esc(e.t)}${S.bad.has(l.id) ? '<br><span class="bad">' + t('layers.bad') + '</span>' : ''}</span><input type="range" min="5" max="100" value="${l.op * 100}" data-op="${esc(l.id)}" aria-label="${esc(t('layers.opacity', { name: e.t }))}"><button class="icon" data-layer="${esc(l.id)}" aria-label="${esc(t('layers.remove', { name: e.t }))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${keyFor(e)}</div>`; }).join('') : ''}
     <h3>${t('layers.catalogue')}</h3>
@@ -270,8 +283,13 @@ body.addEventListener('click', async ev => {
   else if (d.scene) { runScene(d.scene); }
   else if (d.all) { S.all = d.all === '1'; renderPanel(); }
   else if (d.flood) { S.flood = d.flood; const l = S.layers.find(l => l.id === 'd:flood'); if (l) showLayer(l); renderPanel(); save(); }
+  else if (d.era) { S.era = +d.era; const l = S.layers.find(l => l.id === 'd:settlements'); if (l) showLayer(l); renderPanel(); save(); }
+  else if (d.note) {
+    const l = 'd:settlements'; S.era = 5; const on = S.layers.find(x => x.id === l); on ? showLayer(on) : toggleLayer(l);
+    if (!wide()) openTab(null); fly({ center: theme.notes[d.note].at, zoom: 14, duration: 2200, ground: true, ...(S.mode === '3d' ? { pitch: 55 } : {}) });
+  }
   else if (d.base) { setBase(d.base); renderTimeline(); renderPanel(); save(); }
-  else if (d.cam) { if (!wide()) openTab(null); map.flyTo({ ...fit(theme.cameras[d.cam]), duration: 2500 }); }
+  else if (d.cam) { if (!wide()) openTab(null); fly({ ...fit(theme.cameras[d.cam]), duration: 2500 }); }
   else if (d.line) { drawing = null; runProfile(theme.profile.presets[d.line].line, true); }
   else if (d.act === 'draw') { drawing = drawing ? null : []; renderPanel(); if (drawing) { $('#chart').innerHTML = `<p class="note">${t('profile.drawHelp')}</p>`; toast(t('profile.first')); } else runProfile(S.line); }
   else if (d.act === 'to3d') setMode('3d');
@@ -295,7 +313,7 @@ body.addEventListener('submit', ev => {
 
 function runScene(id) {
   const s = theme.scenes.find(x => x.id === id); stop(); if (S.tab && !wide()) openTab(null);
-  S.histOp = s.histOp ?? S.histOp; if (s.flood) S.flood = s.flood;
+  S.histOp = s.histOp ?? S.histOp; if (s.flood) S.flood = s.flood; S.era = 5;
   if (S.base !== s.base) setBase(s.base);
   setHist(s.hist); setMode(s.mode, s.mode === '3d' ? (s.cam != null ? theme.cameras[s.cam] : theme.view3d) : { ...theme.view2d, pitch: 0, bearing: 0 });
   setLayers(s.layers); setCompare(s.compare || null); S.scene = id; save();
@@ -328,8 +346,8 @@ async function runProfile(line, fit) {
 }
 
 /* ---------- identify ---------- */
-const HIDE = /^(OBJECTID|Shape|SHAPE|gic_sde|TM_?[XY]|TM2|TWD|twd|X_|Y_|CTR_|COUN_ID|TOWN_?ID|ADMICODE|DEPTID|WR_DIST|MANGT|ZONE$|RVB_NO|BASIN_NO|BASIN_ID|EXTENT|ID$|Id$|FID|ST_OLDNO|UD_|S_FROM|LONG_|LAT_|Lat$|Lng$|NAME_E|ADDR_E|TRI_NAMEE|TRINO|IMG_|path|PERIMETER|Code$|Input_FID|監造單|承辦單|井管材|儀器|Sensor|孔數|是否|異動|水位開|完鑿日|單位洩)/;
-const rows = p => Object.entries(p).filter(([k, v]) => !HIDE.test(k) && k !== 'name' && !(k === 'kind' && p.kindName) && v != null && !['', 'null', 'NULL', '9999', 'Null'].includes(String(v).trim())).slice(0, 16).map(([k, v]) => `<dt>${esc(field(k))}</dt><dd>${esc(value(v))}</dd>`).join('');
+const HIDE = /^(_|OBJECTID|Shape|SHAPE|gic_sde|TM_?[XY]|TM2|TWD|twd|X_|Y_|CTR_|COUN_ID|TOWN_?ID|ADMICODE|DEPTID|WR_DIST|MANGT|ZONE$|RVB_NO|BASIN_NO|BASIN_ID|EXTENT|ID$|Id$|FID|ST_OLDNO|UD_|S_FROM|LONG_|LAT_|Lat$|Lng$|NAME_E|ADDR_E|TRI_NAMEE|TRINO|IMG_|path|PERIMETER|Code$|Input_FID|監造單|承辦單|井管材|儀器|Sensor|孔數|是否|異動|水位開|完鑿日|單位洩)/;
+const rows = p => Object.entries(p).filter(([k, v]) => !HIDE.test(k) && k !== 'name' && !(k === 'kind' && (p.kindName || p['取水方式'])) && v != null && !['', 'null', 'NULL', '9999', 'Null'].includes(String(v).trim())).slice(0, 16).map(([k, v]) => `<dt>${esc(field(k))}</dt><dd>${esc(value(v))}</dd>`).join('');
 let cardRun = 0;
 function closeCard() { cardRun++; $('#card').hidden = true; document.body.classList.remove('carded'); }
 function openCard(title, sub, html) {
@@ -345,6 +363,7 @@ map.on('click', async ev => {
   }
   const ids = map.getStyle().layers.filter(l => l.id.startsWith('d:') || l.id.startsWith('x:')).filter(l => l.type !== 'raster').map(l => l.id), pt = ev.point, seen = new Set(), found = [];
   if (ids.length) for (const f of map.queryRenderedFeatures([[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]], { layers: ids })) { const k = f.source.replace(/3$/, '') + (f.properties.name || '') + (f.properties.c || ''); if (!seen.has(k)) { seen.add(k); found.push(f); } }
+  found.sort((a, b) => (b.properties._top || 0) - (a.properties._top || 0)); // entries marked _top win where points overlap
   const wra = S.layers.filter(l => entries.get(l.id)?.k === 'wra');
   if (!found.length && !wra.length) return closeCard();
   const r = ++cardRun, sec = f => { const e = entries.get(f.source.replace(/3$/, '')); return e?.style === 'flood' ? `<h3>${t('card.flood', { depth: FLOOD[f.properties.c - 1][0] })}</h3><p class="note">${t('card.floodNote', { mm: S.flood })}</p>` : `<h3>${esc(f.properties.name || e?.t)}</h3><dl>${rows(f.properties)}</dl>`; };
@@ -369,7 +388,8 @@ map.on('click', async ev => {
 let saveT, ready = false;
 function save() { if (!ready) return; clearTimeout(saveT); saveT = setTimeout(writeUrl, 350); }
 function writeUrl() {
-  const c = map.getCenter(), h = new URLSearchParams({ t: theme.id, m: S.mode, v: [c.lng.toFixed(5), c.lat.toFixed(5), map.getZoom().toFixed(2), map.getBearing().toFixed(0), map.getPitch().toFixed(0)].join(), b: S.base, e: S.ex, f: S.flood });
+  const c = map.getCenter(), h = new URLSearchParams({ t: theme.id, m: S.mode, v: [c.lng.toFixed(5), c.lat.toFixed(5), map.getZoom().toFixed(2), map.getBearing().toFixed(0), map.getPitch().toFixed(0)].join(), b: S.base, e: S.ex, f: S.flood, y: S.era });
+  if (S.mode === '3d' && Math.round(map.getCenterElevation())) h.set('z', Math.round(map.getCenterElevation()));
   if (S.hist) { h.set('h', S.hist); h.set('o', S.histOp); }
   const ls = S.layers.map(l => l.id); if (ls.length) h.set('l', ls.join());
   if (S.cmp) h.set('c', S.cmp); if (S.bld) h.set('bld', 1); if (hash.has('lang')) h.set('lang', lang.id); if (hash.has('debug')) h.set('debug', 1);
@@ -393,11 +413,11 @@ map.on('load', () => {
   if (innerWidth < 740) setTimeout(() => $('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000);
   if (!hash.has('v')) return runScene(theme.start);
   const v = hash.get('v').split(',').map(Number), num = (k, d, a, b) => { const n = Number(hash.get(k)); return hash.has(k) && n >= a && n <= b ? n : d; };
-  S.ex = num('e', 3, 1, 5); S.histOp = num('o', .85, 0, 1); S.flood = ['200', '350', '500', '650'].includes(hash.get('f')) ? hash.get('f') : '650'; S.bld = hash.has('bld');
+  S.ex = num('e', 3, 1, 5); S.histOp = num('o', .85, 0, 1); S.flood = ['200', '350', '500', '650'].includes(hash.get('f')) ? hash.get('f') : '650'; S.bld = hash.has('bld'); S.era = num('y', 5, 1, 5);
   if (BASES[hash.get('b')]) setBase(hash.get('b'));
   setHist(entries.get(hash.get('h'))?.g === 'history' ? hash.get('h') : null);
   S.mode = null; setMode(hash.get('m') === '2d' ? '2d' : '3d'); map.stop();
-  if (v.length === 5 && v.every(Number.isFinite)) map.jumpTo({ center: [v[0], v[1]], zoom: v[2], bearing: v[3], pitch: v[4] });
+  if (v.length === 5 && v.every(Number.isFinite)) map.jumpTo({ center: [v[0], v[1]], zoom: v[2], bearing: v[3], pitch: v[4], ...(S.mode === '3d' ? { elevation: num('z', 0, -100, 20000) } : {}) });
   setLayers((hash.get('l') || '').split(',').filter(Boolean));
   if (BASES[hash.get('c')]?.u) setCompare(hash.get('c'));
 });

@@ -21,6 +21,14 @@ export const WELL = {
   drought: { t: t('well.drought'), c: '#f47230' },
   quality: { t: t('well.quality'), c: '#00b894' }
 };
+// Settlements by water source. Both kinds of spring share a hue, so shape carries the difference.
+export const SETTLE = {
+  spring: { t: t('kind.spring'), c: '#2a78d6', d: 'M16 5a11 11 0 1 0 .01 0z' },
+  valley: { t: t('kind.valley'), c: '#2a78d6', d: 'M16 2L30 16 16 30 2 16z' },
+  well: { t: t('kind.well'), c: '#c2410c', d: 'M6 6h20v20H6z' },
+  pond: { t: t('kind.pond'), c: '#1baf7a', d: 'M9 4h14l7 12-7 12H9L2 16z' },
+  canal: { t: t('kind.canal'), c: '#eda100', d: 'M16 3L30 28H2z' }
+};
 // class 1-5 of the WRA flood-potential map: label, representative depth (m), colour
 export const FLOOD = [
   [t('flood.1'), .4, '#b5d4f4'], [t('flood.2'), .75, '#7fb2e8'], [t('flood.3'), 1.5, '#4189d6'], [t('flood.4'), 2.5, '#1c5fae'], [t('flood.5'), 4, '#0d366b']
@@ -98,9 +106,12 @@ export async function addLocal(map, e, st) {
     out.push(['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 13, layout: label(12, { 'text-field': ['concat', ['get', 'name'], ['case', ['has', 'depth'], ['concat', '  ', ['to-string', ['get', 'depth']], ' m'], '']] }), paint: halo }]);
     return out;
   }
+  if (e.style === 'settlements') {
+    return [['a-top', { id: src + '/a', type: 'symbol', source: src, filter: ['<=', ['get', '_era'], st.era], layout: label(13, { 'icon-image': ['concat', 'set-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, .3, 14, .45], 'icon-allow-overlap': true, 'text-offset': [0, .8] }), paint: halo }]];
+  }
   if (e.style === 'springs' || e.style === 'stations') {
     const icon = e.style === 'springs' ? 'drop' : 'gauge';
-    return [['a-top', { id: src + '/a', type: 'symbol', source: src, layout: label(13, { 'icon-image': icon, 'icon-size': .5, 'icon-anchor': icon === 'drop' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'text-offset': [0, icon === 'drop' ? .2 : .9] }), paint: halo }]];
+    return [['a-top', { id: src + '/a', type: 'symbol', source: src, layout: label(13, { 'symbol-sort-key': ['-', 0, ['coalesce', ['get', '_top'], 0]], 'icon-image': icon, 'icon-size': .5, 'icon-anchor': icon === 'drop' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'text-offset': [0, icon === 'drop' ? .2 : .9] }), paint: halo }]];
   }
   const color = e.color || '#0b6fa4';
   const out = [
@@ -119,6 +130,7 @@ export function addIcons(map) {
     const x = c.getContext('2d'); draw(x); map.addImage(id, x.getImageData(0, 0, 64, 64));
   };
   mk('drop', x => { x.beginPath(); x.moveTo(32, 4); x.bezierCurveTo(36, 18, 52, 26, 52, 41); x.arc(32, 41, 20, 0, Math.PI); x.bezierCurveTo(12, 26, 28, 18, 32, 4); x.closePath(); x.fillStyle = '#b23a26'; x.strokeStyle = '#fff'; x.lineWidth = 6; x.stroke(); x.fill(); });
+  for (const [k, s] of Object.entries(SETTLE)) mk('set-' + k, x => { const p = new Path2D(s.d); x.scale(1.75, 1.75); x.translate(2.3, 2.3); x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(p); x.fillStyle = s.c; x.fill(p); });
   mk('gauge', x => { x.fillStyle = '#fff'; x.fillRect(12, 12, 40, 40); x.fillStyle = '#14272e'; x.fillRect(17, 17, 30, 30); x.fillStyle = '#fff'; for (const y of [23, 31, 39]) x.fillRect(22, y, 12, 3); });
 }
 

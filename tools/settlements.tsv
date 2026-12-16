@@ -1,0 +1,67 @@
+id	name	en	era	elev	slope	kind	canal	note	note_en	lon	lat
+1	舊庄	Jiuzhuang	乾隆	176	4.90	pond				120.6336	24.2916
+2	新庄子	Xinzhuangzi	乾隆	195	6.62	pond				120.6538	24.2806
+3	圳堵	Zhendu	乾隆	191	1.26	canal	葫蘆墩圳			120.6578	24.2707
+4	神岡	Shengang	乾隆	178	3.99	canal	葫蘆墩圳			120.6606	24.2586
+5	莊前	Zhuangqian	乾隆	177	6.19	canal	葫蘆墩圳			120.6587	24.2526
+6	埔子墘	Puziqian	咸豐2年	176	2.55	canal	葫蘆墩圳			120.6349	24.2422
+7	十三寮	Shisanliao	嘉慶至光緒	180	6.64	canal	葫蘆墩圳			120.6251	24.229
+8	大雅	Daya	乾隆	153	8.04	canal	葫蘆墩圳			120.6481	24.2228
+9	上橫山	Shanghengshan	乾隆	150	4.76	canal	葫蘆墩圳			120.6336	24.2279
+10	六張犁	Liuzhangli	晚於咸豐2年	168	8.36	canal	葫蘆墩圳			120.6336	24.2354
+11	水崛頭	Shuijuetou	乾隆	95	5.20	valley	葫蘆墩圳	先靠坑谷出泉成庄，後與葫蘆墩圳相連。1904 年堡圖上，聚落內外已有分支圳溝。	It began with valley springs and was later linked to the Huludun Canal. By the 1904 map, branch ditches ran in and around the settlement.	120.6259	24.1866
+12	林厝	Lincuo	乾隆	119	6.87	canal	葫蘆墩圳			120.6277	24.2026
+13	下七張犁	Xiaqizhangli	乾隆	89	5.34	canal	葫蘆墩圳			120.6166	24.1624
+14	知高	Zhigao	乾隆	76	2.24	valley	王田圳	先靠坑谷出泉成庄，後來也接上圳路。論文各表的坡度不一致（2.24 與 11），此處採內文的 2.24。	It began with valley springs and later joined the canal network. The paper gives two slopes (2.24 and 11); the one in its main text, 2.24, is shown.	120.6171	24.1554
+15	山仔腳	Shanzijiao	乾隆	70	2.22	canal	王田圳			120.6150	24.1476
+16	番社腳	Fanshejiao	乾隆	66	8.89	well		原為平埔族聚落，位於筏子溪旁較高處，向下鑿井可及地下水。乾隆末年漢人陸續遷入。	Originally a Pingpu settlement on higher ground beside the Fazi River, where a dug well could reach groundwater. Han settlers moved in towards the end of the Qianlong reign.	120.6128	24.1403
+17	同安厝	Tong'ancuo	乾隆	54	1.89	canal	王田圳			120.6110	24.1302
+18	學田	Xuetian	乾隆	52	5.69	canal	王田圳			120.6082	24.1224
+19	番仔井	Fanzijing	乾隆	52	10.45	well		原為平埔族聚落，位於筏子溪旁較高處，以井水為生。乾隆末年漢人陸續遷入。	Originally a Pingpu settlement on higher ground beside the Fazi River that lived on well water. Han settlers moved in towards the end of the Qianlong reign.	120.6079	24.1258
+20	下馬厝	Xiamacuo	乾隆	49	1.11	canal	王田圳			120.6051	24.1165
+21	山皮	Shanpi	道光22年	178	5.60	canal	葫蘆墩圳			120.6494	24.2538
+22	上員林	Shangyuanlin	乾隆	164	3.32	canal	葫蘆墩圳			120.6581	24.245
+23	下橫山	Xiahengshan	乾隆	135	4.76	canal	葫蘆墩圳			120.6390	24.2128
+24	勝胥庄	Shengxuzhuang	乾隆	38	0.35	canal	王田圳			120.6061	24.113
+101	清水街	Qingshui Street	康熙至雍正	15	8.76	spring		舊稱牛罵頭。平埔族時代就以當地湧泉為水源，漢人入墾早期，泉水足供整個街市使用。	Formerly Niumatou. The spring supplied Pingpu people first, and in the early days of Han settlement was enough for the whole market town.	120.5798	24.2699
+102	龍目井	Longmujing	康熙至雍正	9	3.22	spring		龍井的舊名。雍正年間起有漳州人開墾，道光年間的《彰化縣志》記載泉水可灌溉山下田地。	The old name of Longjing. Settlers from Zhangzhou farmed here from the Yongzheng reign, and the Daoguang-era Changhua County Gazetteer records the spring watering fields below the hill.	120.5491	24.1984
+103	大肚庄	Daduzhuang	康熙至雍正	17	3.30	canal	大肚圳			120.5442	24.15
+104	客庄	Kezhuang	康熙至雍正	65	14.20	canal	五福圳			120.6075	24.3039
+105	山腳	Shanjiao	康熙至雍正	46	15.80	canal	五福圳			120.6005	24.2968
+106	頂湳子	Dingnanzi	康熙至雍正	32	8.66	canal	五福圳			120.5957	24.2907
+107	下湳子	Xiananzi	康熙至雍正	19	19.78	canal	五福圳			120.5871	24.2802
+108	王田	Wangtian	康熙至雍正	25	1.27	canal	王田圳			120.5777	24.1214
+109	鹿寮	Luliao	乾隆	14	5.35	spring		位於清水斷層沿線。作者調查時，坡腳仍有地下水自流湧出，居民仍在使用。	On the line of the Qingshui Fault. When the authors visited, groundwater still flowed out at the foot of the slope and residents still used it.	120.5663	24.2464
+110	犁份	Lifen	乾隆	59	4.08	well		由沙鹿庄向較高的坡面分拓而成。	Founded by people moving upslope from Shaluzhuang.	120.5770	24.2434
+111	水師寮	Shuishiliao	乾隆	9	2.88	canal	大肚圳			120.5494	24.1872
+112	北勢坑	Beishikeng	乾隆	39	2.53	valley				120.5697	24.2216
+113	井子頭	Jingzitou	乾隆	254	2.49	valley		論文所列 66 個聚落中海拔最高的一個，靠坑谷出泉取水。	The highest of the 66 settlements in the paper. It relied on valley springs.	120.5732	24.1635
+114	水裡社	Shuilishe	乾隆	72	2.40	valley		利用南勢坑溪的坑谷出泉發展而成。	Grew up on valley springs along the Nanshikeng Creek.	120.5606	24.1993
+115	紅毛井	Hongmaojing	乾隆	48	1.70	well		由沙鹿庄向較高的坡面分拓而成。	Founded by people moving upslope from Shaluzhuang.	120.5744	24.2334
+116	竹林	Zhulin	乾隆	32	1.27	well		由沙鹿庄向較高的坡面分拓而成。	Founded by people moving upslope from Shaluzhuang.	120.5717	24.2382
+117	沙鹿庄	Shaluzhuang	乾隆	14	0.36	valley		靠竹林南溪與北溪的坑谷出泉成庄，再向東邊較高處分拓出竹林、紅毛井、犁份。	Founded on valley springs along the Zhulin North and South Creeks. People later moved up to found Zhulin, Hongmaojing and Lifen.	120.5639	24.2364
+118	新庄仔	Xinzhuangzi (Longjing)	乾隆	222	3.44	pond		大肚山南側山頂的埤塘聚落，市府調查記錄今日仍有水堀。	A pond settlement on the southern plateau top. The city survey records a pond still there today.	120.5761	24.184
+119	南寮	Nanliao	乾隆	223	2.78	pond		大肚山南側山頂的埤塘聚落，市府調查記錄今日仍有水堀。	A pond settlement on the southern plateau top. The city survey records a pond still there today.	120.5692	24.1765
+120	吳厝	Wucuo	乾隆	201	2.28	pond				120.6158	24.2725
+121	大突寮	Datuliao	乾隆	191	1.48	pond				120.6278	24.274
+122	泉州厝	Quanzhoucuo	乾隆	195	1.36	pond				120.6242	24.277
+123	許厝寮	Xucuoliao	乾隆	201	0.91	pond				120.6181	24.2768
+124	楊厝寮	Yangcuoliao	乾隆	198	0.76	pond				120.6195	24.2845
+125	蔗廍	Zhebu	乾隆	246	0.57	pond		大肚山南側山頂的埤塘聚落，市府調查記錄今日仍有水堀。	A pond settlement on the southern plateau top. The city survey records a pond still there today.	120.5743	24.1709
+126	公館	Gongguan	乾隆	206	0.57	pond				120.6131	24.2551
+127	湖底	Hudi	乾隆	198	0.51	pond				120.6168	24.2665
+128	面前厝	Mianqiancuo	乾隆	194	0.36	pond				120.6142	24.2913
+129	海風庄	Haifengzhuang	乾隆	190	0.25	pond				120.6135	24.2963
+130	頂街	Dingjie	乾隆	21	11.17	canal	大肚圳			120.5446	24.1602
+131	橋頭寮	Qiaotouliao	乾隆	206	0.25	pond				120.5997	24.268
+132	西勢寮	Xishiliao	嘉慶	193	1.70	pond				120.5999	24.2605
+133	晉江寮	Jinjiangliao	道光	91	4.05	pond		雨季用埤塘的紅土水，乾季到庄民在北勢頭購地所鑿的公井，或到過羊仔取水。	In the wet season people used red-earth pond water. In the dry season they went to a shared well dug on land they had bought at Beishitou, or to Guoyangzi.	120.5809	24.2212
+134	埔子	Puzi	道光	55	3.37	well		由南勢坑向較高的坡面分拓而成。	Founded by people moving upslope from Nanshikeng.	120.5721	24.2106
+135	南勢坑	Nanshikeng	道光	20	2.96	valley		靠南勢溪坑谷出泉成庄，再向東邊較高處分拓。	Founded on valley springs along the Nanshi Creek. People later moved to higher ground to the east.	120.5590	24.2148
+136	鹿仔港寮	Luzigangliao	道光	69	1.52	pond		雨季用埤塘的紅土水，乾季到鄰近有井與泉的聚落取水。	In the wet season people used red-earth pond water. In the dry season they fetched water from nearby settlements with wells and springs.	120.5684	24.2035
+137	三塊厝	Sankuaicuo	道光	52	1.13	well		由南勢坑向較高的坡面分拓而成。	Founded by people moving upslope from Nanshikeng.	120.5662	24.2091
+138	三角子	Sanjiaozi	道光	39	0.57	well		由南勢坑向較高的坡面分拓而成。	Founded by people moving upslope from Nanshikeng.	120.5674	24.2176
+139	六路厝	Liulucuo	道光	98	5.64	pond		早期婦女要背竹簍下坡到過羊仔洗衣，到沙鹿街購物時，也順道去番婆井一帶挑水回家。	Women carried baskets downhill to Guoyangzi to do the washing. On shopping trips to Shalu they also brought water home from around Fanpo Well.	120.5795	24.214
+140	過羊仔	Guoyangzi	道光	44	3.05	valley		又寫作過洋仔。山上的六路厝、晉江寮居民會到這裡洗衣、取水。	Also written 過洋仔. People from Liulucuo and Jinjiangliao up the hill came here to wash clothes and fetch water.	120.5740	24.2201
+141	竹坑	Zhukeng	同治	5	3.08	canal	大肚圳			120.5456	24.177
+142	營盤埔	Yingpanpu	光緒	22	0.72	canal	王田圳	由王田分拓而成。	Founded by people from Wangtian.	120.5598	24.1217

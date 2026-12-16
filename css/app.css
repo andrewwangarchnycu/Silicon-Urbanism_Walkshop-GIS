@@ -108,6 +108,12 @@ details.grp summary { min-height: 46px; display: flex; align-items: center; gap:
 details.grp summary::-webkit-details-marker { display: none; }
 details.grp summary::after { content: ""; width: 8px; height: 8px; margin: -4px 6px 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 details.grp[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+details.hist summary { padding: 8px 0; }
+details.hist summary span { display: block; line-height: 1.4; }
+details.hist summary span small { display: block; font-size: 12.5px; }
+details.hist p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.65; }
+details.hist .row { padding-bottom: 12px; }
+details.hist .row small { color: var(--muted); }
 details.grp summary small { font-weight: 400; color: var(--muted); }
 .lyr { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; padding: 5px 0; text-align: left; }
 .lyr .box { flex: none; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 5px; display: grid; place-items: center; }

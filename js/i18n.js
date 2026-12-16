@@ -46,6 +46,8 @@ export async function localizeTheme(theme) {
   for (const p of theme.profile.presets) p.t = pick('presets', p.id, p.t);
   for (const c of theme.cameras) c.t = pick('cameras', c.id, c.t);
   for (const s of theme.scenes) { const o = pick('scenes', s.id, {}); s.t = o.t ?? s.t; s.d = o.d ?? s.d; }
+  for (const n of theme.notes || []) Object.assign(n, pick('notes', n.id, {}));
+  if (theme.notesSource) Object.assign(theme.notesSource, pick(null, 'notesSource', {}));
   return theme;
 }
 

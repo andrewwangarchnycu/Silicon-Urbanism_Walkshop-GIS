@@ -2,7 +2,8 @@
   "title": "Dadu Plateau",
   "subtitle": "Dadushan, Taichung",
   "local": {
-    "d:springs": "Springs, wells and ponds (28 sites)",
+    "d:springs": "Springs, wells and ponds (29 sites)",
+    "d:settlements": "Qing-era settlements and their water (66 sites)",
     "d:wells": "Groundwater wells and depth (231 wells)",
     "d:flood": "Flood potential, 24 hours (80 m grid)",
     "d:rivers": "Rivers and streams",
@@ -11,12 +12,28 @@
     "d:stations": "Active gauging stations (level, discharge, sediment, rain)"
   },
   "presets": { "shalu-basin": "Shalu to Taichung Basin", "qingshui-daya": "Qingshui to Daya", "longjing-wuri": "Longjing to Wuri", "north-south": "Along the plateau, north to south" },
-  "cameras": { "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin" },
+  "cameras": { "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin", "chen": "Chen Family Pond" },
   "scenes": {
     "springs": { "t": "Springs and old settlements", "d": "Drape the 1904 Taiwan Baotu map over the terrain and see how high on the plateau the springs, wells and ponds lie." },
+    "settle": { "t": "How settlers found water", "d": "Sixty-six Qing-era settlements by water source: springs at the foot, wells on the gentle slopes, ponds on top, canals on the plain. Step through the periods in the Layers panel." },
+    "pond": { "t": "Chen Family Pond and hilltop water", "d": "Fly to the top, about 270 m up, and see how people stored rain in ponds where there were no springs." },
     "canal": { "t": "Canals and irrigation", "d": "The 1979 land and irrigation map under today's irrigation and drainage canals." },
     "ground": { "t": "The water you can't see", "d": "Each well stands on the ground at a height set by its depth. The taller the column, the deeper the well." },
     "flood": { "t": "When storms reach the foothills", "d": "Flood potential for 650 mm of rain in 24 hours, with water depth shown in 3D." },
     "then": { "t": "Then and now", "d": "A 1921 topographic map on the left, today's aerial photo on the right. Drag the divider to compare." }
+  },
+  "notesSource": { "t": "Tien, Y.-P. and Chen, Y.-C. (2019). Discussion on the Relationship between the Eastern and Western Traditional Settlements and Terrain Hydrology of Datu tableland. Journal of Taiwan Land Research 22(2), 171–197 (in Chinese)" },
+  "notes": {
+    "terrain": {"p": "194\u2013196", "y": "Terrain", "t": "One plateau, three ways to find water", "d": "At the western foot, springs rise along the fault and in the gullies. On gentle slopes at about 40–60 m a dug well could reach groundwater. Higher up, people could only store rain in ponds. The east side was similar: canals on the low ground, wells at 50–70 m, ponds at the top."},
+    "pingpu": {"p": "174, 189\u2013190", "y": "Before Han settlement", "t": "Pingpu villages by the springs", "d": "Apart from Gomach (Niumatou), the villages of the Papora people all lay on the western edge of the plateau, close to springs. Han settlers later made their homes along the same spring line."},
+    "1697": {"p": "178", "y": "1697", "t": "Yu Yonghe looks across the basin", "d": "Passing the foot of Dadushan, the traveller Yu Yonghe looked east over the Taichung Basin. He wrote that the trees stood like hedgehog spines and hid even the nearby hills."},
+    "huludun": {"p": "180, 182, 188", "y": "1723–1735", "t": "Land for water", "d": "Zhang Dajing and other developers worked with the Anli community, trading water rights for land, and dug canals that brought Dajia River water to the basin. Zhendu, Shengang and Daya grew up along the Huludun Canal."},
+    "wufu": {"p": "193\u2013194", "y": "1733", "t": "Wufu Canal", "d": "Opened in 1733 with water from the Dajia River. Kezhuang, Shanjiao, Dingnanzi and Xiananzi, north of Qingshui Street, grew rice with it."},
+    "dadu": {"p": "194", "y": "1735", "t": "Dadu Canal", "d": "Built jointly by Dai Guosheng, Lin Chongzheng, Wang Zhenxiang and others. It took water from the Dadu River to the fields of Dadu and Longjing."},
+    "wangtian": {"p": "188, 194", "y": "Qianlong reign", "t": "Wangtian Canal", "d": "Dong Xianmo opened up land on the Dadu River and built a canal along the foot of Dadushan. The paper dates it to the early Qianlong reign in one place and to 1780 in another, so the year needs checking."},
+    "ponds": {"p": "184\u2013185, 192\u2013193", "y": "Qianlong reign", "t": "Hilltop ponds and red-earth water", "d": "The flat top had no springs, yet most of it was settled in the Qianlong reign (1736–1795). People dug ponds, cleared the red, cloudy water with alum, and grew hemp, sweet potatoes, sugar cane and peanuts."},
+    "liulu": {"p": "193, citing the Shalu Township gazetteer", "y": "After 1821", "t": "“Hilltop ghosts, a load of clothes, a load of water”", "d": "Women from Liulucuo carried baskets downhill to Guoyangzi to do the washing. On shopping trips to Shalu they also carried water home from around Fanpo Well, and townspeople mocked them with this saying."},
+    "longmu": {"p": "191", "y": "Daoguang reign", "t": "Longmujing in the county gazetteer", "d": "The Changhua County Gazetteer describes water leaping several feet from Longmujing. It fed the fields below, ran clear and tasted sweet, and many villagers drew from it."},
+    "steep": {"p": "196", "y": "Late Qing", "t": "The empty southwest slope", "d": "The southwest side is steep, with short gullies that flood in summer and run dry in autumn and winter. Han settlers had still not farmed it when Japanese rule began. No settlement on the map falls on this slope."}
   }
 }
