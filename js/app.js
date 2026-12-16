@@ -294,6 +294,8 @@ body.addEventListener('click', async ev => {
   else if (d.flood) { S.flood = d.flood; const l = S.layers.find(l => l.id === 'd:flood'); if (l) showLayer(l); renderPanel(); save(); }
   else if (d.era) { S.era = +d.era; const l = S.layers.find(l => l.id === 'd:settlements'); if (l) showLayer(l); renderPanel(); save(); }
   else if (d.stop) {
+    // Entering the walk from a stop: use the walk's own base map. Later choices are kept.
+    if (!S.layers.some(x => x.id === theme.walk)) { const s = theme.scenes.find(x => x.id === 'walk'); stop(); if (s && S.base !== s.base) setBase(s.base); setHist(s?.hist ?? null); renderPanel(); }
     for (const l of ['d:springs', theme.walk]) if (!S.layers.some(x => x.id === l)) toggleLayer(l);
     if (!wide()) openTab(null); fly({ center: walk[d.stop].geometry.coordinates, zoom: 15, duration: 2000, ground: true });
   }

@@ -52,7 +52,7 @@
     { "id": "chen", "t": "陳家水堀", "center": [120.5901, 24.198], "zoom": 15.2, "pitch": 55, "bearing": 300, "ground": true }
   ],
   "scenes": [
-    { "id": "walk", "t": "12/16 走讀路線", "d": "五個中巴停車點，從山頂的水堀與古井，一路走到山腳的湧泉和溪流。", "mode": "2d", "hist": null, "layers": ["d:springs", "d:walk"], "base": "emap", "view": { "center": [120.5715, 24.188], "zoom": 12.4 } },
+    { "id": "walk", "t": "12/16 走讀路線", "d": "五個中巴停車點，從山頂的水堀與古井，一路走到山腳的湧泉和溪流。", "mode": "2d", "hist": null, "layers": ["d:springs", "d:walk"], "base": "osm", "view": { "center": [120.5715, 24.188], "zoom": 12.4 } },
     { "id": "springs", "t": "湧泉與老聚落", "d": "把 1904 年臺灣堡圖鋪在地形上，看湧泉、水井、水堀落在台地的哪個高度。", "mode": "3d", "hist": "h:JM20K_1904", "histOp": 0.85, "layers": ["d:springs"], "base": "photo", "cam": 0 },
     { "id": "settle", "t": "先民怎麼找水", "d": "66 個清代聚落依取水方式標示：山腳靠湧泉，緩坡鑿井，山頂挖埤塘，平地引圳。可在圖層面板依年代逐步顯示。", "mode": "3d", "hist": "h:JM20K_1904", "histOp": 0.6, "layers": ["d:settlements"], "base": "photo", "cam": 0 },
     { "id": "pond", "t": "陳家水堀與山頂的水", "d": "飛到海拔約 270 公尺的山頂，看沒有泉水的地方如何靠水堀積存雨水。", "mode": "3d", "hist": null, "layers": ["d:springs", "d:settlements"], "base": "photo", "cam": 4 },
