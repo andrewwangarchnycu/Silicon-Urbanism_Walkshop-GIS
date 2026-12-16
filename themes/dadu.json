@@ -17,7 +17,9 @@
     { "id": "d:rivers", "t": "河川水系", "org": "經濟部水利署", "style": "line", "color": "#0b6fa4", "width": 2, "file": "data/dadu-rivers.geojson" },
     { "id": "d:drains", "t": "中央管區域排水", "org": "經濟部水利署", "style": "line", "color": "#6a4ce2", "width": 3, "file": "data/dadu-drains.geojson" },
     { "id": "d:dikes", "t": "堤防護岸", "org": "經濟部水利署", "style": "line", "color": "#3b4a50", "width": 3, "file": "data/dadu-dikes.geojson" },
-    { "id": "d:stations", "t": "現存水文測站（水位／流量／含沙量／雨量）", "org": "經濟部水利署", "style": "stations", "file": "data/dadu-stations.geojson" }
+    { "id": "d:stations", "t": "現存水文測站（水位／流量／含沙量／雨量）", "org": "經濟部水利署", "style": "stations", "file": "data/dadu-stations.geojson" },
+    { "id": "d:ctsp-water", "t": "中科台中園區水資源（放流口・取水・水道・滯洪池）", "org": "中科管理局、OpenStreetMap", "style": "ctsp-water", "file": "data/dadu-ctsp-water.geojson" },
+    { "id": "d:ctsp-buildings", "t": "中科台中園區：台積電廠區與周邊建物", "org": "OpenStreetMap", "style": "ctsp-buildings", "file": "data/dadu-ctsp-buildings.geojson" }
   ],
   "timeline": [
     { "y": "1897", "id": "h:JM200K_1897" },
@@ -49,7 +51,9 @@
     { "id": "south", "t": "大肚溪口北望", "center": [120.56, 24.15], "zoom": 12.2, "pitch": 68, "bearing": 15 },
     { "id": "north", "t": "大甲溪南望", "center": [120.595, 24.265], "zoom": 12.2, "pitch": 68, "bearing": 195 },
     { "id": "east", "t": "從盆地看東坡", "center": [120.6, 24.19], "zoom": 12.3, "pitch": 66, "bearing": 275 },
-    { "id": "chen", "t": "陳家水堀", "center": [120.5901, 24.198], "zoom": 15.2, "pitch": 55, "bearing": 300, "ground": true }
+    { "id": "chen", "t": "陳家水堀", "center": [120.5901, 24.198], "zoom": 15.2, "pitch": 55, "bearing": 300, "ground": true },
+    { "id": "ctsp", "t": "中科台中園區", "center": [120.613, 24.2095], "zoom": 14.3, "pitch": 55, "bearing": 20, "ground": true },
+    { "id": "ctsp-out", "t": "中科放流口與烏溪", "center": [120.5395, 24.1333], "zoom": 14.5, "pitch": 50, "bearing": 60, "ground": true }
   ],
   "scenes": [
     { "id": "walk", "t": "12/16 走讀路線", "d": "五個中巴停車點，從山頂的水堀與古井，一路走到山腳的湧泉和溪流。", "mode": "2d", "hist": null, "layers": ["d:springs", "d:walk"], "base": "osm", "view": { "center": [120.5715, 24.188], "zoom": 12.4 } },
@@ -59,6 +63,7 @@
     { "id": "canal", "t": "圳路與灌溉", "d": "1979 年土地灌溉利用圖，疊上農田水利署今日的灌排渠道。", "mode": "2d", "hist": "h:1979_Landuse_25K_Taichung", "histOp": 0.75, "layers": ["i:canal", "d:rivers"], "base": "gray" },
     { "id": "ground", "t": "看不見的地下水", "d": "每口井以井深為高度立在地表。柱子越高，井鑿得越深。", "mode": "3d", "hist": null, "layers": ["d:wells", "d:springs"], "base": "photo", "cam": 3 },
     { "id": "flood", "t": "暴雨落在山腳", "d": "24 小時 650 mm 情境的淹水潛勢，以立體水深呈現。", "mode": "3d", "hist": null, "layers": ["d:flood", "d:rivers"], "flood": "650", "base": "gray", "cam": 1 },
+    { "id": "ctsp", "t": "晶圓廠的水，從哪來往哪去", "d": "台積電廠區與中科的水路：自來水與再生水進園區，雨水進滯洪池，廢水處理後走專管，一路排到烏溪。", "mode": "3d", "hist": null, "layers": ["d:ctsp-buildings", "d:ctsp-water"], "base": "photo", "cam": 5 },
     { "id": "then", "t": "今昔對照", "d": "左邊 1921 年地形圖，右邊今日航照，拖動中線比較。", "mode": "2d", "hist": "h:JM25K_1921", "histOp": 1, "layers": ["d:springs"], "base": "photo", "compare": "photo" }
   ],
   "notesSource": { "t": "田應平、陳瑩貞（2019）〈一份大肚兩樣情：論大肚臺地東西傳統聚落與地形水文之關係〉，《台灣土地研究》22(2)，171–197", "u": "https://doi.org/10.6677/JTLR.201911_22(2).0003" },

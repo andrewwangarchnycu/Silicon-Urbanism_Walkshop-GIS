@@ -68,8 +68,11 @@
 | 田應平、陳瑩貞（2019），《台灣土地研究》22(2)，171–197，[doi](https://doi.org/10.6677/JTLR.201911_22(2).0003) | 66 個清代聚落的取水方式、拓墾年代、海拔與坡度；文史筆記 | 由論文表格與地圖整理，位置誤差約 100–300 公尺 |
 | 中央研究院 GIS 專題中心 | 臺灣與臺中百年歷史地圖 | 即時連線 |
 | OpenStreetMap／OpenFreeMap | 英文步道底圖、3D 建物 | 即時連線 |
+| 中部科學園區管理局：[台中園區逕流廢水削減計畫（2005）](https://www.ctsp.gov.tw/files/093821e5-a05a-4606-aee2-909a8ba7588a.pdf)、[環境保護監督小組簡報（2016）](https://www.ctsp.gov.tw/files/64285e92-fd74-4c40-a691-0e5b39062f10.pdf) | 中科台中園區放流口、放流專管、污水管、滯洪池、水質監測點 | 由附圖推算位置，現況可能不同 |
+| 臺中市政府：[中科擴建二期細部計畫書](https://www.ud.taichung.gov.tw/media/1112429/%E4%B8%AD%E7%A7%91%E6%93%B4%E4%BA%8C%E6%93%AC%E5%AE%9A%E7%B4%B0%E9%83%A8%E8%A8%88%E7%95%AB%E6%9B%B8.pdf)、[烏溪流域水污染源背景分析（111 年）](https://www.epb.taichung.gov.tw/media/897282/111-wb-sip-final-ch233-%E7%83%8F%E6%BA%AA.pdf) | 供水與再生水來源、規劃設施、放流量 | 整理 |
+| OpenStreetMap | 台積電廠區、周邊建物、中科一帶水道（排除軍事用地） | 2026-12 快照，[ODbL](https://www.openstreetmap.org/copyright) |
 | AWS Terrain Tiles | 地形高程 | 即時連線 |
 
 各圖資權利屬原單位，使用前請確認其授權條款。本站不能作為工程、防災或產權依據。
 
-`tools/` 是產生 `data/` 的腳本。補充水堀改 `tools/springs_extra.json`，聚落改 `tools/settlements.tsv`，再執行 `python tools/build_settlements.py`。地圖引擎為 MapLibre GL JS（BSD-3-Clause）。
+`tools/` 是產生 `data/` 的腳本。補充水堀改 `tools/springs_extra.json`，聚落改 `tools/settlements.tsv`，再執行 `python tools/build_settlements.py`。中科圖層由 `tools/build_ctsp.py` 產生。地圖引擎為 MapLibre GL JS（BSD-3-Clause）。

@@ -86,6 +86,26 @@ const wellColor = ['match', ['get', 'kind'], ...Object.entries(WELL).flatMap(([k
 const label = (size, extra = {}) => ({ 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'name'], 'text-size': size, 'text-anchor': 'top', 'text-offset': [0, 1.1], 'text-optional': true, ...extra });
 const halo = { 'text-color': '#14272e', 'text-halo-color': '#fff', 'text-halo-width': 1.6 };
 
+export const CTSP = { tsmc: '#e07b00', park: '#8fa3ad', near: '#c9c3b6', out: '#b3261e', plant: '#7a4b9a', intake: '#0a3f8f', supply: '#2f8fd0', reuse: '#0f8a6d', pond: '#58b7c9', mon: '#14272e', plan: '#ffffff' };
+export const CTSP_LINE = { main: { c: '#b3261e', w: 4, dash: [2, 1] }, sewer: { c: '#7a4b9a', w: 2.5 }, ditch: { c: '#1d7fb0', w: 2.5 } };
+const byKey = o => ['match', ['get', '_k'], ...Object.entries(o).flat(), '#888'];
+function ctsp(e, src, is3d) {
+  const line = { 'line-cap': 'butt', 'line-join': 'round' };
+  if (e.style === 'ctsp-buildings') return [
+    is3d ? ['a-3d', { id: src + '/a', type: 'fill-extrusion', source: src, filter: ['!=', ['get', '_k'], 'site'], paint: { 'fill-extrusion-color': byKey(CTSP), 'fill-extrusion-height': ['get', '_h'], 'fill-extrusion-opacity': .92 } }]
+      : ['a-line', { id: src + '/a', type: 'fill', source: src, filter: ['!=', ['get', '_k'], 'site'], paint: { 'fill-color': byKey(CTSP), 'fill-outline-color': '#5b4a35' } }],
+    ['a-line', { id: src + '/s', type: 'line', source: src, metadata: { quiet: true }, filter: ['==', ['get', '_k'], 'site'], layout: line, paint: { 'line-color': CTSP.tsmc, 'line-width': 3, 'line-dasharray': [3, 1.5] } }],
+    ['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 14.5, filter: ['==', ['get', '_k'], 'tsmc'], layout: label(12, { 'text-offset': [0, 0], 'text-anchor': 'center', 'text-max-width': 8 }), paint: halo }]
+  ];
+  return [
+    ...Object.entries(CTSP_LINE).flatMap(([k, s]) => [
+      ['a-line', { id: `${src}/${k}-c`, type: 'line', source: src, metadata: { quiet: true }, filter: ['==', ['get', '_k'], k], layout: line, paint: { 'line-color': '#fff', 'line-width': s.w + 2.5 } }],
+      ['a-line', { id: `${src}/${k}`, type: 'line', source: src, filter: ['==', ['get', '_k'], k], layout: line, paint: { 'line-color': s.c, 'line-width': s.w, ...(s.dash ? { 'line-dasharray': s.dash } : {}) } }]]),
+    ['a-top', { id: src + '/a', type: 'circle', source: src, filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': byKey(CTSP), 'circle-radius': ['match', ['get', '_k'], 'out', 10, 'plant', 9, 7], 'circle-stroke-color': ['match', ['get', '_k'], 'plan', '#14272e', '#fff'], 'circle-stroke-width': 2 } }],
+    ['a-top', { id: src + '/l', type: 'symbol', source: src, filter: ['==', ['geometry-type'], 'Point'], layout: label(13, { 'text-offset': [0, .8], 'text-max-width': 9, 'symbol-sort-key': ['match', ['get', '_k'], 'out', 0, 'plant', 1, 'intake', 1, 'plan', 3, 2] }), paint: halo }]
+  ];
+}
+
 // Returns layer specs for a themed vector layer. `is3d` picks flat or extruded marks.
 export async function addLocal(map, e, st) {
   const is3d = st.mode === '3d', src = e.id, d = await loadData(e), have = map.getSource(src);
@@ -98,6 +118,7 @@ export async function addLocal(map, e, st) {
       : [['a-line', { id: src + '/a', type: 'fill', source: src, paint: { 'fill-color': color, 'fill-opacity': .8, 'fill-antialias': false } }]];
   }
   if (!have) map.addSource(src, { type: 'geojson', data: d, attribution: esc(value(e.org)) });
+  if (e.style.startsWith('ctsp')) return ctsp(e, src, is3d);
   if (e.style === 'wells') {
     const out = [];
     if (is3d) {

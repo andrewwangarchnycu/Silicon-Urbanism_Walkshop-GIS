@@ -7,7 +7,8 @@
     "tab.scenes": "導覽", "tab.layers": "圖層", "tab.view": "立體", "tab.profile": "剖面", "tab.about": "說明",
     "title.scenes": "導覽", "title.layers": "圖層", "title.view": "立體與底圖", "title.profile": "地形水文剖面", "title.about": "說明與資料來源",
     "time.play": "依年代播放", "time.stop": "停止播放", "time.opacity": "歷史地圖透明度", "time.compare": "對照", "time.today": "今日", "time.todayBase": "今日：{base}", "time.compareHint": "左：歷史地圖　右：今日航照",
-    "base.gray": "灰階地圖", "base.emap": "電子地圖", "base.osm": "OSM 步道（英文）", "osm.path": "步道", "osm.steps": "階梯", "osm.track": "產業道路", "osm.note": "步道要放大才會出現（手機畫面約 3 公里寬時）。標籤以英文為主，OpenStreetMap 沒有英文名的地方保留中文。", "walk.trails": "OSM 步道底圖", "base.photo": "正射影像", "base.relief": "地形渲染", "base.none": "無底圖",
+    "base.gray": "灰階地圖", "base.emap": "電子地圖", "ctsp.tsmc": "台積電", "ctsp.park": "園區其他建物", "ctsp.near": "周邊建物", "ctsp.out": "放流口", "ctsp.plant": "污水處理廠", "ctsp.intake": "取水口", "ctsp.supply": "自來水設施", "ctsp.reuse": "再生水", "ctsp.pond": "滯洪沉砂池", "ctsp.mon": "水質監測點", "ctsp.plan": "規劃中", "ctsp.main": "放流專管", "ctsp.sewer": "污水收集管", "ctsp.ditch": "水道", "ctsp.noteBuildings": "輪廓來自 OpenStreetMap，部分廠房尚未收錄。多數建物沒有高度資料，立體高度為示意。", "ctsp.noteWater": "管線與滯洪池依 2005 年文件附圖推算，現況可能不同。點選可看各點的位置精度與來源。",
+    "base.osm": "OSM 步道（英文）", "osm.path": "步道", "osm.steps": "階梯", "osm.track": "產業道路", "osm.note": "步道要放大才會出現（手機畫面約 3 公里寬時）。標籤以英文為主，OpenStreetMap 沒有英文名的地方保留中文。", "walk.trails": "OSM 步道底圖", "base.photo": "正射影像", "base.relief": "地形渲染", "base.none": "無底圖",
     "well.obs": "地下水觀測井", "well.drought": "抗旱井", "well.quality": "地下水質監測井",
     "flood.1": "0.3–0.5 m", "flood.2": "0.5–1 m", "flood.3": "1–2 m", "flood.4": "2–3 m", "flood.5": "3 m 以上", "flood.rain": "24 小時累積雨量",
     "group.theme": "主題圖層", "group.history": "百年歷史地圖", "group.river": "河川與流域", "group.station": "水文測站", "group.ground": "地下水與地層下陷", "group.supply": "水庫與水源保護", "group.irrigation": "灌溉渠道", "group.flood": "淹水與防洪排水", "group.coast": "海岸", "group.geo": "地形與地質敏感", "group.land": "土地利用與界線", "group.custom": "我加入的圖層",
@@ -24,7 +25,7 @@
     "error.source": "「{name}」的來源伺服器沒有回應，稍後再試", "error.layer": "「{name}」載入失敗", "error.base": "底圖", "error.dem": "地形高程",
     "kind.spring": "崖下湧泉", "kind.valley": "坑谷出泉", "kind.well": "井水", "kind.pond": "埤塘（水堀）", "kind.canal": "河圳", "era.label": "拓墾年代", "era.1": "雍正以前", "era.2": "至乾隆", "era.3": "至嘉慶", "era.4": "至道光", "era.5": "全部", "walk.stop": "第 {n} 站", "walk.meta": "第 {n} 站・{kind}・海拔 {z} m", "walk.near": "附近資料點", "walk.go": "看位置", "walk.nav": "導航", "walk.all": "全程導航", "walk.show": "顯示路線", "walk.more": "主題導覽", "walk.note": "虛線只表示停靠順序，不是實際行車路線。海拔由地形資料估算。", "notes.title": "文史筆記", "notes.intro": "整理自一篇研究大肚台地聚落與水源的論文。點「看位置」會飛到相關地點。", "notes.go": "看位置", "notes.page": "頁 {p}", "notes.source": "出處",
     "about.intro": "以步行工作坊為目的製作的水資源圖台。圖層直接連到各機關的公開服務，內容與更新以原單位為準，不能作為工程、防災或產權依據。",
-    "about.sources": "資料來源", "about.sourceList": "經濟部水利署 GIC 公開圖資服務（{wra} 層）\n農業部農田水利署 灌排渠道系統圖\n內政部國土測繪中心 WMTS\n臺中市政府都市發展局 大肚台地湧泉水井水堀調查（政府資料開放授權），另由工作坊補充 1 處\n田應平、陳瑩貞（2019），《台灣土地研究》22(2)，聚落資料與文史筆記\n中央研究院 GIS 專題中心 臺灣／臺中百年歷史地圖（{history} 幅）\nOpenStreetMap 貢獻者、OpenFreeMap（步道底圖、建物）\nAWS Terrain Tiles（地形高程）",
+    "about.sources": "資料來源", "about.sourceList": "經濟部水利署 GIC 公開圖資服務（{wra} 層）\n農業部農田水利署 灌排渠道系統圖\n內政部國土測繪中心 WMTS\n臺中市政府都市發展局 大肚台地湧泉水井水堀調查（政府資料開放授權），另由工作坊補充 1 處\n田應平、陳瑩貞（2019），《台灣土地研究》22(2)，聚落資料與文史筆記\n中央研究院 GIS 專題中心 臺灣／臺中百年歷史地圖（{history} 幅）\n中部科學園區管理局 台中園區逕流廢水削減計畫（2005）、環境保護監督小組簡報（2016）、擴建二期細部計畫書\n臺中市環保局 烏溪流域水污染源背景分析（111 年）\nOpenStreetMap 貢獻者、OpenFreeMap（步道底圖、建物、中科廠區與水道）\nAWS Terrain Tiles（地形高程）",
     "about.caution": "使用時請留意", "about.cautionText": "歷史地圖經後人對位，與今日地形會有數十公尺誤差。湧泉調查約為 2020 年前後公開，部分湧泉已乾涸。清代聚落的位置由論文地圖數化，誤差約 100–300 公尺，拓墾年代是概略分期。主題圖層的淹水潛勢、井位與河川以 2026 年 12 月擷取的快照繪製；圖層目錄內的水利署圖層則為即時連線。剖面上的井與泉是把沿線 {buffer} 公尺內的點投影到線上。",
     "about.language": "",
     "about.install": "加到主畫面", "about.installText": "在 iPhone 或 iPad 的 Safari 點「分享」，選「加入主畫面」，就能全螢幕開啟。看過的圖磚會暫存，收訊不佳時仍可檢視。"
@@ -32,6 +33,7 @@
   "themes": {},
   "values": {},
   "fields": {
+    "集水面積_公頃": "集水面積（公頃）", "滯洪設計量_m3": "滯洪設計量（m³）", "管徑_mm": "管徑（mm）",
     "name_src": "原名", "NAME": "名稱", "Name": "名稱", "NAME_C": "站名", "ST_NO": "站號", "ADDR_C": "地址", "TRI_NAME": "河川", "STATUS": "狀態", "st_status": "狀態", "Status": "狀態", "RV_NAME": "河川", "BASIN_NAME": "流域", "DRAIN_NAME": "排水", "ORG_MNG": "管理單位", "NOTI_NAME": "公告", "NOTI_NO": "公告文號", "NOTI_D": "公告日期", "NOTI_DATE": "公告日期", "WELL_NAME": "井名", "WELL_DEPTH": "井深 (m)", "DESIGN_WY": "設計出水量", "D_WELL": "井深 (m)", "WELL_NO": "井號", "ELEV": "高程 (m)", "RIVER_NAME": "河川", "RES_NAME": "水庫", "flood_dept": "淹水深度 (m)", "CityName": "縣市", "TownName": "鄉鎮", "Side": "岸別", "Type": "型式", "River": "河川", "Reach": "河段", "Wra_unit": "管理單位", "BANK": "岸別", "MILAGE": "里程", "NOTE": "備註", "REMARKS": "備註", "REMARK": "備註", "GWZ_NAME": "地下水區", "GW_ZONE": "地下水區", "ZONNAME": "地下水區", "ADDRESS": "地址", "LEVEL0": "零點高程", "CROSSRIVER": "跨河橋梁", "County": "縣市", "Town": "鄉鎮", "DRAINAGE_A": "集水面積 (km²)", "水位高_": "水位高程 (m)", "管理單": "管理單位", "地下_1": "地下水區", "水資源": "水資源分區", "基準高_": "基準高程 (m)", "井深_m_": "井深 (m)", "所屬縣": "縣市", "所屬鄉": "鄉鎮", "靜水位_": "靜水位 (m)", "抽水量_": "抽水量", "含水_1": "含水層深度 (m)", "透水係": "透水係數", "導水係": "導水係數", "海拔": "海拔 (m)", "坡度": "坡度 (°)", "depth": "井深 (m)", "elev": "井頂高程 (m)", "wl": "水位高程 (m)", "kindName": "類型", "kind": "類型"
   }
 }

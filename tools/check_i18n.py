@@ -32,7 +32,7 @@ for l in idx['languages']:
             compare(i, f'theme-{th["id"]}.{sec}', {x['id'] for x in items}, set(o.get(sec, {})))
         d = load('i18n', i, f'data-{th["id"]}.json') or {}
         for lay in t['local']:
-            if lay['id'] in d: compare(i, f'data-{th["id"]}.{lay["id"]}', {str(f['id']) for f in load(*lay['file'].split('/'))['features']}, set(d[lay['id']]))
+            if lay['id'] in d: compare(i, f'data-{th["id"]}.{lay["id"]}', {str(f['id']) for f in load(*lay['file'].split('/'))['features'] if '_osm' not in f['properties']}, set(d[lay['id']]))
 for g in gap: print('falls back:', g)
 for e in err: print('ERROR', e)
 print(f'{len(ids)} languages, {len(gap)} gaps, {len(err)} errors'); sys.exit(bool(err))

@@ -1,4 +1,4 @@
-import { WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayers, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { CTSP, CTSP_LINE, WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayers, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
 import { t, field, value, lang, languages, layerTitle, themeName, localizeTheme, applyStatic, switchTo, loadData } from './i18n.js';
 import { PATHS } from './osm.js';
 import { elevation, buildProfile, drawProfile } from './profile.js';
@@ -231,11 +231,13 @@ const floodKey = () => `<div class="legend">${FLOOD.map(f => `<span><i style="ba
 const wellKey = () => `<div class="legend">${Object.values(WELL).map(w => `<span><i class="dot" style="background:${w.c}"></i>${w.t}</span>`).join('')}</div>`;
 const floodPick = () => `<div class="chips" role="group" aria-label="${t('flood.rain')}">${['200', '350', '500', '650'].map(v => `<button class="pill" data-flood="${v}" aria-pressed="${S.flood === v}">${v} mm</button>`).join('')}</div>`;
 const pathKey = () => S.base !== 'osm' ? '' : `<div class="legend">${Object.entries(PATHS).map(([k, p]) => `<span><svg width="30" height="8" aria-hidden="true"><path d="M0 4H30" stroke="${p.c}" stroke-width="${k === 'steps' ? 6 : 3.5}" stroke-dasharray="${p.dash.map(v => v * 3.5)}"/></svg>${t('osm.' + k)}</span>`).join('')}</div><p class="note">${t('osm.note')}</p>`;
+const ctspKey = bld => `<div class="legend">${(bld ? ['tsmc', 'park', 'near'] : ['out', 'plant', 'intake', 'supply', 'reuse', 'pond', 'mon', 'plan']).map(k => `<span><i class="${bld ? '' : 'dot'}" style="background:${CTSP[k]}${k === 'plan' ? ';border:2px solid #14272e' : ''}"></i>${t('ctsp.' + k)}</span>`).join('')}${bld ? '' : Object.entries(CTSP_LINE).map(([k, s]) => `<span><svg width="30" height="8" aria-hidden="true"><path d="M0 4H30" stroke="${s.c}" stroke-width="${s.w}" ${s.dash ? 'stroke-dasharray="8 4"' : ''}/></svg>${t('ctsp.' + k)}</span>`).join('')}</div><p class="note">${t(bld ? 'ctsp.noteBuildings' : 'ctsp.noteWater')}</p>`;
 const settleKey = () => `<div class="chips" role="group" aria-label="${t('era.label')}">${[1, 2, 3, 4, 5].map(v => `<button class="pill" data-era="${v}" aria-pressed="${S.era === v}">${t('era.' + v)}</button>`).join('')}</div><div class="legend">${Object.values(SETTLE).map(s => `<span><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><path d="${s.d}" fill="${s.c}"/></svg>${s.t}</span>`).join('')}</div>`;
 function keyFor(e) {
   if (e.style === 'settlements') return settleKey();
   if (e.style === 'flood') return floodPick() + floodKey();
   if (e.style === 'wells') return wellKey();
+  if (e.style.startsWith('ctsp')) return ctspKey(e.style === 'ctsp-buildings');
   if (e.k === 'wra') { const g = (legend[e.id.slice(2)] || []).filter(x => x[1]); return g.length ? `<div class="legend">${g.map(x => `<span><img alt="" src="data:image/png;base64,${x[1]}">${esc(x[0])}</span>`).join('')}</div>` : ''; }
   return '';
 }
