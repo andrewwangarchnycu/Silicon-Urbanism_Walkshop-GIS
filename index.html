@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水圖層 — 大肚山水資源與百年歷史地圖</title>
+<meta name="description" content="臺灣水資源 GIS 圖層與百年歷史地圖，2D／3D 切換。第一個主題：臺中大肚山。">
+<meta name="theme-color" content="#f3f6f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101c21" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="水圖層">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="map" aria-label="地圖"></div>
+<div id="mapB" aria-hidden="true" hidden></div>
+<div id="swipe" role="slider" tabindex="0" aria-label="今昔對照分隔線" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><span></span></div>
+
+<header id="top">
+  <div id="brand">
+    <h1 id="themeTitle">大肚山</h1>
+    <p id="themeSub"></p>
+    <select id="themeSel" aria-label="切換主題" hidden></select>
+  </div>
+  <div id="mode" role="group" aria-label="檢視模式">
+    <button data-mode="2d" aria-pressed="false">2D</button>
+    <button data-mode="3d" aria-pressed="false">3D</button>
+  </div>
+</header>
+
+<section id="timeline" aria-label="歷史地圖年代">
+  <div class="tl-row">
+    <button id="play" class="icon" aria-label="依年代播放"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+    <div id="years" role="group" aria-label="年代"></div>
+  </div>
+  <div class="tl-row" id="histRow">
+    <span id="histName"></span>
+    <input id="histOp" type="range" min="0" max="100" aria-label="歷史地圖透明度">
+    <button id="cmp" class="pill" aria-pressed="false">對照</button>
+  </div>
+</section>
+
+<aside id="panel" aria-label="控制面板" hidden>
+  <div id="panelHead"><h2 id="panelTitle"></h2><button id="panelClose" class="icon" aria-label="關閉面板"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="panelBody"></div>
+</aside>
+
+<nav id="tabs" aria-label="功能">
+  <button data-tab="scenes"><svg viewBox="0 0 24 24"><path d="M4 18l5-12 4 8 2.500-4L20 18z"/></svg>導覽</button>
+  <button data-tab="layers"><svg viewBox="0 0 24 24"><path d="M12 4l8 4.500-8 4.500-8-4.500zM4 12.500l8 4.500 8-4.500M4 16l8 4.500 8-4.500"/></svg>圖層</button>
+  <button data-tab="view"><svg viewBox="0 0 24 24"><path d="M12 3.500l7.500 4.250v8.500L12 20.500l-7.500-4.250v-8.500zM4.500 7.750L12 12l7.500-4.250M12 12v8.500"/></svg>立體</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><path d="M3 18c3 0 4-9 8-9s4 6 10 6M3 21h18"/></svg>剖面</button>
+  <button data-tab="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.5"/></svg>說明</button>
+</nav>
+
+<article id="card" aria-live="polite" hidden></article>
+<div id="toast" role="status"></div>
+<noscript>本網頁需要 JavaScript 才能顯示地圖。</noscript>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

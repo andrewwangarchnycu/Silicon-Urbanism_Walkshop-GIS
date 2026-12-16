@@ -1,0 +1,57 @@
+{
+  "id": "dadu",
+  "title": "大肚山",
+  "subtitle": "臺中・大肚台地水資源",
+  "coverageFlag": "dadu",
+  "bounds": [120.46, 24.06, 120.70, 24.36],
+  "view2d": { "center": [120.578, 24.2], "zoom": 11.6 },
+  "view3d": { "center": [120.57, 24.195], "zoom": 12.1, "pitch": 62, "bearing": 62 },
+  "start": "springs",
+  "local": [
+    { "id": "d:springs", "t": "湧泉・水井・水堀（28 處）", "org": "臺中市政府都市發展局", "style": "springs", "file": "data/dadu-springs.geojson" },
+    { "id": "d:wells", "t": "地下水井與井深（231 口）", "org": "經濟部水利署", "style": "wells", "file": "data/dadu-wells.geojson" },
+    { "id": "d:flood", "t": "淹水潛勢 24 小時（80 m 網格）", "org": "經濟部水利署", "style": "flood", "file": "data/dadu-flood.json" },
+    { "id": "d:rivers", "t": "河川水系", "org": "經濟部水利署", "style": "line", "color": "#0b6fa4", "width": 2, "file": "data/dadu-rivers.geojson" },
+    { "id": "d:drains", "t": "中央管區域排水", "org": "經濟部水利署", "style": "line", "color": "#6a4ce2", "width": 3, "file": "data/dadu-drains.geojson" },
+    { "id": "d:dikes", "t": "堤防護岸", "org": "經濟部水利署", "style": "line", "color": "#3b4a50", "width": 3, "file": "data/dadu-dikes.geojson" },
+    { "id": "d:stations", "t": "現存水文測站（水位／流量／含沙量／雨量）", "org": "經濟部水利署", "style": "stations", "file": "data/dadu-stations.geojson" }
+  ],
+  "timeline": [
+    { "y": "1897", "id": "h:JM200K_1897" },
+    { "y": "1904", "id": "h:JM20K_1904" },
+    { "y": "1921", "id": "h:JM25K_1921" },
+    { "y": "1924", "id": "h:JM50K_1924_new" },
+    { "y": "1937", "id": "h:Taichung_500K_1937" },
+    { "y": "1944", "id": "h:AM50K_1944" },
+    { "y": "1950", "id": "h:TM25K_1950" },
+    { "y": "1956", "id": "h:TM50K_1956" },
+    { "y": "1969", "id": "h:Taiwan_Corona_1969" },
+    { "y": "1979", "id": "h:1979_Landuse_25K_Taichung" },
+    { "y": "1989", "id": "h:TM25K_1989" },
+    { "y": "1996", "id": "h:TM50K_1996" },
+    { "y": "2001", "id": "h:TM25K_2001" }
+  ],
+  "profile": {
+    "line": [[120.505, 24.212], [120.662, 24.168]],
+    "buffer": 1200,
+    "presets": [
+      { "t": "沙鹿—臺中盆地", "line": [[120.505, 24.212], [120.662, 24.168]] },
+      { "t": "清水—大雅", "line": [[120.53, 24.285], [120.655, 24.225]] },
+      { "t": "龍井—烏日", "line": [[120.5, 24.17], [120.64, 24.1]] },
+      { "t": "台地南北縱走", "line": [[120.625, 24.325], [120.555, 24.1]] }
+    ]
+  },
+  "cameras": [
+    { "t": "從海岸看西坡", "center": [120.555, 24.2], "zoom": 12.3, "pitch": 68, "bearing": 85 },
+    { "t": "大肚溪口北望", "center": [120.56, 24.15], "zoom": 12.2, "pitch": 68, "bearing": 15 },
+    { "t": "大甲溪南望", "center": [120.595, 24.265], "zoom": 12.2, "pitch": 68, "bearing": 195 },
+    { "t": "從盆地看東坡", "center": [120.6, 24.19], "zoom": 12.3, "pitch": 66, "bearing": 275 }
+  ],
+  "scenes": [
+    { "id": "springs", "t": "湧泉與老聚落", "d": "把 1904 年臺灣堡圖鋪在地形上，看湧泉、水井、水堀落在台地的哪個高度。", "mode": "3d", "hist": "h:JM20K_1904", "histOp": 0.85, "layers": ["d:springs"], "base": "photo", "cam": 0 },
+    { "id": "canal", "t": "圳路與灌溉", "d": "1979 年土地灌溉利用圖，疊上農田水利署今日的灌排渠道。", "mode": "2d", "hist": "h:1979_Landuse_25K_Taichung", "histOp": 0.75, "layers": ["i:canal", "d:rivers"], "base": "gray" },
+    { "id": "ground", "t": "看不見的地下水", "d": "每口井以井深為高度立在地表。柱子越高，井鑿得越深。", "mode": "3d", "hist": null, "layers": ["d:wells", "d:springs"], "base": "photo", "cam": 3 },
+    { "id": "flood", "t": "暴雨落在山腳", "d": "24 小時 650 mm 情境的淹水潛勢，以立體水深呈現。", "mode": "3d", "hist": null, "layers": ["d:flood", "d:rivers"], "flood": "650", "base": "gray", "cam": 1 },
+    { "id": "then", "t": "今昔對照", "d": "左邊 1921 年地形圖，右邊今日航照，拖動中線比較。", "mode": "2d", "hist": "h:JM25K_1921", "histOp": 1, "layers": ["d:springs"], "base": "photo", "compare": "photo" }
+  ]
+}

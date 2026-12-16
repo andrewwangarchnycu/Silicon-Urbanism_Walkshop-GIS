@@ -1,0 +1,136 @@
+// Layer factory: turns catalogue entries into MapLibre sources and layers.
+export const WRA = 'https://maps.wra.gov.tw/arcgis/rest/services/WMS/GIC_WMS/MapServer';
+const NLSC = id => `https://wmts.nlsc.gov.tw/wmts/${id}/default/GoogleMapsCompatible/{z}/{y}/{x}`;
+const NLSC_ATTR = '<a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">內政部國土測繪中心</a>';
+
+export const BASES = {
+  gray: { t: '灰階地圖', u: NLSC('EMAP01'), mz: 19 },
+  emap: { t: '電子地圖', u: NLSC('EMAP5'), mz: 19 },
+  photo: { t: '正射影像', u: NLSC('PHOTO2'), mz: 19 },
+  relief: { t: '地形渲染', u: NLSC('MOI_SHADERMAP'), mz: 17 },
+  none: { t: '無底圖' }
+};
+export const DEM = {
+  type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
+  tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+  attribution: 'DEM: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>'
+};
+
+export const WELL = {
+  obs: { t: '地下水觀測井', c: '#257de0' },
+  drought: { t: '抗旱井', c: '#f47230' },
+  quality: { t: '地下水質監測井', c: '#00b894' }
+};
+// class 1-5 of the WRA flood-potential map: label, representative depth (m), colour
+export const FLOOD = [
+  ['0.3–0.5 m', .4, '#b5d4f4'], ['0.5–1 m', .75, '#7fb2e8'], ['1–2 m', 1.5, '#4189d6'], ['2–3 m', 2.5, '#1c5fae'], ['3 m 以上', 4, '#0d366b']
+];
+export const FLOOD_X = 60, WELL_X = 5; // vertical exaggeration of thematic 3D marks
+
+const json = {};
+export const getJSON = u => json[u] ??= fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete json[u]; throw e; });
+
+export function baseStyle(baseId = 'gray') {
+  const b = BASES[baseId], s = {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: { dem: DEM },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6e7' } }]
+  };
+  if (b?.u) {
+    s.sources.base = { type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: NLSC_ATTR };
+    s.layers.push({ id: 'base', type: 'raster', source: 'base' });
+  }
+  for (const a of ['a-base', 'a-hist', 'a-raster', 'a-line', 'a-3d', 'a-top'])
+    s.layers.push({ id: a, type: 'background', layout: { visibility: 'none' }, paint: { 'background-opacity': 0 } });
+  return s;
+}
+
+export function rasterSource(e) {
+  const s = { type: 'raster', attribution: e.org ? esc(e.org) : '' };
+  if (e.k === 'wra' || e.k === 'arcgis') {
+    const root = e.k === 'wra' ? WRA : e.u, show = e.k === 'wra' ? `&layers=show:${e.id.slice(2)}` : '';
+    s.tiles = [`${root}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=1024,1024&dpi=192&format=png32&transparent=true${show}&f=image`];
+    s.tileSize = 512;
+  } else { s.tiles = [e.u]; s.tileSize = e.ts || 256; s.maxzoom = e.mz || 19; }
+  if (e.b) s.bounds = [Math.max(e.b[0], -180), e.b[1], e.b[2], e.b[3]];
+  return s;
+}
+
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function ring([x, y], r, n) {
+  const k = r / 111320, cx = k / Math.cos(y * Math.PI / 180), a = [];
+  for (let i = 0; i <= n; i++) { const t = i / n * 2 * Math.PI; a.push([x + cx * Math.cos(t), y + k * Math.sin(t)]); }
+  return [a];
+}
+export function floodCells(d, scenario) {
+  const i = d.scenarios.indexOf(scenario), p = 3 - i, [x0, y0] = d.origin, [dx, dy] = d.step, f = [];
+  for (const [ix, iy, code] of d.cells) {
+    const c = Math.floor(code / 10 ** p) % 10; if (!c) continue;
+    const x = x0 + ix * dx, y = y0 + iy * dy, X = x + dx, Y = y + dy;
+    f.push({ type: 'Feature', properties: { c, h: FLOOD[c - 1][1] }, geometry: { type: 'Polygon', coordinates: [[[x, y], [X, y], [X, Y], [x, Y], [x, y]]] } });
+  }
+  return { type: 'FeatureCollection', features: f };
+}
+const wellColor = ['match', ['get', 'kind'], ...Object.entries(WELL).flatMap(([k, v]) => [k, v.c]), '#888'];
+const label = (size, extra = {}) => ({ 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'name'], 'text-size': size, 'text-anchor': 'top', 'text-offset': [0, 1.1], 'text-optional': true, ...extra });
+const halo = { 'text-color': '#14272e', 'text-halo-color': '#fff', 'text-halo-width': 1.6 };
+
+// Returns layer specs for a themed vector layer. `is3d` picks flat or extruded marks.
+export async function addLocal(map, e, st) {
+  const is3d = st.mode === '3d', src = e.id, d = await getJSON(e.file), have = map.getSource(src);
+  if (e.style === 'flood') {
+    const g = floodCells(d, st.flood);
+    have ? have.setData(g) : map.addSource(src, { type: 'geojson', data: g, attribution: esc(e.org) });
+    const color = ['match', ['get', 'c'], ...FLOOD.flatMap((f, i) => [i + 1, f[2]]), '#888'];
+    return is3d
+      ? [['a-3d', { id: src + '/a', type: 'fill-extrusion', source: src, paint: { 'fill-extrusion-color': color, 'fill-extrusion-height': ['*', ['get', 'h'], FLOOD_X], 'fill-extrusion-opacity': .88 } }]]
+      : [['a-line', { id: src + '/a', type: 'fill', source: src, paint: { 'fill-color': color, 'fill-opacity': .8, 'fill-antialias': false } }]];
+  }
+  if (!have) map.addSource(src, { type: 'geojson', data: d, attribution: esc(e.org) });
+  if (e.style === 'wells') {
+    const out = [];
+    if (is3d) {
+      if (!map.getSource(src + '3')) map.addSource(src + '3', { type: 'geojson', data: { type: 'FeatureCollection', features: d.features.filter(f => f.properties.depth).map(f => ({ ...f, geometry: { type: 'Polygon', coordinates: ring(f.geometry.coordinates, 75, 10) } })) } });
+      out.push(['a-3d', { id: src + '/a', type: 'fill-extrusion', source: src + '3', paint: { 'fill-extrusion-color': wellColor, 'fill-extrusion-height': ['*', ['get', 'depth'], WELL_X], 'fill-extrusion-opacity': .9 } }]);
+    } else out.push(['a-top', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': wellColor, 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'depth'], 4]], 2, 4, 17, 13], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-opacity': .92 } }]);
+    out.push(['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 13, layout: label(12, { 'text-field': ['concat', ['get', 'name'], ['case', ['has', 'depth'], ['concat', '  ', ['to-string', ['get', 'depth']], ' m'], '']] }), paint: halo }]);
+    return out;
+  }
+  if (e.style === 'springs' || e.style === 'stations') {
+    const icon = e.style === 'springs' ? 'drop' : 'gauge';
+    return [['a-top', { id: src + '/a', type: 'symbol', source: src, layout: label(13, { 'icon-image': icon, 'icon-size': .5, 'icon-anchor': icon === 'drop' ? 'bottom' : 'center', 'icon-allow-overlap': true, 'text-offset': [0, icon === 'drop' ? .2 : .9] }), paint: halo }]];
+  }
+  const color = e.color || '#0b6fa4';
+  const out = [
+    ['a-line', { id: src + '/c', type: 'line', source: src, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': (e.width || 3) + 2, 'line-opacity': .65 } }],
+    ['a-line', { id: src + '/a', type: 'line', source: src, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': e.width || 3 } }]
+  ];
+  if (e.custom) out.push(
+    ['a-line', { id: src + '/f', type: 'fill', source: src, filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': color, 'fill-opacity': .25 } }],
+    ['a-top', { id: src + '/p', type: 'circle', source: src, filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': color, 'circle-radius': 6, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }]);
+  return out;
+}
+
+export function addIcons(map) {
+  const mk = (id, draw) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'); draw(x); map.addImage(id, x.getImageData(0, 0, 64, 64));
+  };
+  mk('drop', x => { x.beginPath(); x.moveTo(32, 4); x.bezierCurveTo(36, 18, 52, 26, 52, 41); x.arc(32, 41, 20, 0, Math.PI); x.bezierCurveTo(12, 26, 28, 18, 32, 4); x.closePath(); x.fillStyle = '#b23a26'; x.strokeStyle = '#fff'; x.lineWidth = 6; x.stroke(); x.fill(); });
+  mk('gauge', x => { x.fillStyle = '#fff'; x.fillRect(12, 12, 40, 40); x.fillStyle = '#14272e'; x.fillRect(17, 17, 30, 30); x.fillStyle = '#fff'; for (const y of [23, 31, 39]) x.fillRect(22, y, 12, 3); });
+}
+
+// Accept a pasted URL and describe it as a catalogue entry.
+export function parseCustom(url, name) {
+  const u = new URL(url.trim());
+  if (u.protocol !== 'https:') throw new Error('網址必須是 https://');
+  const raw = decodeURI(u.href), e = { id: 'x:' + Date.now().toString(36), t: name || u.hostname, org: u.hostname, g: 'custom' };
+  if (/\{z\}/.test(raw)) return { ...e, k: 'xyz', u: raw, mz: 19 };
+  if (/\/MapServer\/?$/i.test(u.pathname)) return { ...e, k: 'arcgis', u: u.origin + u.pathname.replace(/\/$/, '') };
+  if (/\.(geo)?json$/i.test(u.pathname) || /f=geojson/i.test(u.search)) return { ...e, k: 'local', style: 'line', custom: true, color: '#6a4ce2', file: u.href };
+  const q = Object.fromEntries([...u.searchParams].map(([k, v]) => [k.toUpperCase(), v]));
+  if (q.LAYERS) return { ...e, k: 'xyz', mz: 20, ts: 512, u: `${u.origin}${u.pathname}?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=${encodeURIComponent(q.LAYERS)}&STYLES=${encodeURIComponent(q.STYLES || '')}&SRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true` };
+  throw new Error('無法辨識。請貼含 {z}/{x}/{y} 的圖磚、ArcGIS MapServer、GeoJSON，或帶 LAYERS= 的 WMS 網址');
+}
