@@ -115,12 +115,15 @@ def inside(p, r):
 def dist(p, r):
     P = np.array(xy(*p)); q = np.array([xy(*v) for v in r]); V = np.diff(q, axis=0); t = np.clip(((P - q[:-1]) * V).sum(1) / ((V ** 2).sum(1) + 1e-9), 0, 1); return float(np.sqrt(((q[:-1] + t[:, None] * V - P) ** 2).sum(1)).min())
 byid = {f'{e["type"][0]}{e["id"]}': e for e in o1}; area = lambda k: rings(byid[k])[0]
-SITES = {'F15A': ('台積電 F15A 廠區', 'w376233947'), 'F15B': ('台積電 F15B 廠區', 'w569542645'), 'AP5': ('台積電先進封測五廠廠區', 'w1334435689'), 'F25': ('台積電 F25 廠區（興建中）', 'w299681689')}
+SITES = {'F15A': ('台積電 F15A 廠區', 'w376233947'), 'F15B': ('台積電 F15B 廠區', 'w569542645'), 'AP5': ('台積電先進封測五廠廠區', 'w1334435689'), 'F25': ('台積電 F25 新廠工地（原高爾夫球場）', 'w299681689')}
 park = [r for k in ('r18292760', 'r18292761') for r in area(k)] if 'r18292760' in byid else []
 mil = [r for e in o1 if ('military' in e['tags'] or e['tags'].get('landuse') == 'military') and e['type'] != 'node' for r in rings(e)[0]]
 near = park + [r for _, k in SITES.values() for r in area(k)] + [r for k in ('w649329236', 'w649329237', 'w827659591', 'w827659592') for r in area(k)]
 B = []; cnt = {}
 for key, (name, k) in SITES.items():
+    if key == 'F25':
+        for r in area(k): B.append({'type': 'Feature', 'id': 'site-F25', 'properties': {'name': name, '_k': 'work', '狀態': '興建中', '說明': '原為高爾夫球場，現為台積電新廠工地。正射影像可能仍是施工前的球場。', '資料來源': OSM + '；步行工作坊'}, 'geometry': {'type': 'Polygon', 'coordinates': [r]}})
+        continue
     for r in area(k): B.append({'type': 'Feature', 'id': 'site-' + key, 'properties': {'name': name, '_k': 'site', '資料來源': OSM}, 'geometry': {'type': 'LineString', 'coordinates': r}})
 for e in o1:
     t = e['tags']
@@ -130,14 +133,14 @@ for e in o1:
         c = [sum(p[0] for p in r[:-1]) / (len(r) - 1), sum(p[1] for p in r[:-1]) / (len(r) - 1)]
         if any(inside(c, m) for m in mil): cnt['military, left out'] = cnt.get('military, left out', 0) + 1; continue
         site = next((s for s, (_, k) in SITES.items() if any(inside(c, q) for q in area(k))), None); name = t.get('name', '')
-        old = site == 'F25' and not name  # mapped before construction: the former golf club
-        tsmc = not old and (site or '台積電' in name); own = any(inside(c, q) for q in near)
-        if not tsmc and not old and not own and min(dist(c, q) for q in near) > 300: continue
-        kind = 'tsmc' if tsmc else 'near' if old else 'park' if own else 'near'; cnt[kind] = cnt.get(kind, 0) + 1
+        if site == 'F25' and not name: continue  # former golf club, now a construction site
+        tsmc = site or '台積電' in name; own = any(inside(c, q) for q in near)
+        if not tsmc and not own and min(dist(c, q) for q in near) > 300: continue
+        kind = 'tsmc' if tsmc else 'park' if own else 'near'; cnt[kind] = cnt.get(kind, 0) + 1
         lv = t.get('building:levels', ''); h = t.get('height', '').replace('m', '').strip()
         known = float(h) if h.replace('.', '').isdigit() else float(lv) * 3.6 if lv.replace('.', '').isdigit() else None
         fab = t['building'] in ('industrial', 'construction') or 'CUP' in name
-        p = {'name': name or ('F25 基地內原有建物' if old else f'台積電 {site} 附屬建物' if site else '園區建物' if own else '周邊建物'), '_k': kind, '_h': round(known or (26 if tsmc and fab else 18 if fab else 10), 1)}
+        p = {'name': name or (f'台積電 {site} 附屬建物' if site else '園區建物' if own else '周邊建物'), '_k': kind, '_h': round(known or (26 if tsmc and fab else 18 if fab else 10), 1)}
         if lv: p['樓層'] = lv
         if t['building'] == 'construction': p['狀態'] = '興建中'
         p['立體高度'] = '依樓層或高度資料' if known else '示意，非實測'; p['資料來源'] = OSM
