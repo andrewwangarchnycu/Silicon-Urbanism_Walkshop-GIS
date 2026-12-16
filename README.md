@@ -75,8 +75,11 @@
 | 中部科學園區管理局：[台中園區逕流廢水削減計畫（2005）](https://www.ctsp.gov.tw/files/093821e5-a05a-4606-aee2-909a8ba7588a.pdf)、[環境保護監督小組簡報（2016）](https://www.ctsp.gov.tw/files/64285e92-fd74-4c40-a691-0e5b39062f10.pdf) | 中科台中園區放流口、放流專管、污水管、滯洪池、水質監測點 | 由附圖推算位置，現況可能不同 |
 | 臺中市政府：[中科擴建二期細部計畫書](https://www.ud.taichung.gov.tw/media/1112429/%E4%B8%AD%E7%A7%91%E6%93%B4%E4%BA%8C%E6%93%AC%E5%AE%9A%E7%B4%B0%E9%83%A8%E8%A8%88%E7%95%AB%E6%9B%B8.pdf)、[烏溪流域水污染源背景分析（111 年）](https://www.epb.taichung.gov.tw/media/897282/111-wb-sip-final-ch233-%E7%83%8F%E6%BA%AA.pdf) | 供水與再生水來源、規劃設施、放流量 | 整理 |
 | OpenStreetMap | 台積電廠區、周邊建物、中科一帶水道（排除軍事用地） | 2026-12 快照，[ODbL](https://www.openstreetmap.org/copyright) |
+| 台灣電力公司：[各機組發電量即時資訊](https://service.taipower.com.tw/data/opendata/apply/file/d006001/001.json) | 中部電廠裝置容量、機組狀態 | 2026-12-16 快照 |
+| OpenStreetMap | 臺中、彰化、南投、苗栗的電廠、變電所、輸電線（排除軍事用地） | 2026-12 快照，[ODbL](https://www.openstreetmap.org/copyright)；地下電纜多半未收錄 |
+| 內政部國土測繪中心正射影像（2024） | 台中發電廠燃氣新機組、9 與 10 號機、室內煤倉輪廓 | 依影像描繪 |
 | AWS Terrain Tiles | 地形高程 | 即時連線 |
 
 各圖資權利屬原單位，使用前請確認其授權條款。本站不能作為工程、防災或產權依據。
 
-`tools/` 是產生 `data/` 的腳本。補充水堀改 `tools/springs_extra.json`，聚落改 `tools/settlements.tsv`，再執行 `python tools/build_settlements.py`。中科圖層由 `tools/build_ctsp.py` 產生。地圖引擎為 MapLibre GL JS（BSD-3-Clause）。
+`tools/` 是產生 `data/` 的腳本。補充水堀改 `tools/springs_extra.json`，聚落改 `tools/settlements.tsv`，再執行 `python tools/build_settlements.py`。中科圖層由 `tools/build_ctsp.py` 產生。電力圖層由 `tools/build_power.py` 產生。地圖引擎為 MapLibre GL JS（BSD-3-Clause）。

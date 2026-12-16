@@ -109,6 +109,36 @@ function ctsp(e, src, is3d) {
   ];
 }
 
+export const POWER = { coal: '#33363b', gas: '#e07b00', hydro: '#2f8fd0', pump: '#0a3f8f', wind: '#0f8a6d', solar: '#f2c230', other: '#8a5a3a' };
+export const POWER_SUB = { ehv: '#b3124f', psub: '#7a4b9a', dsub: '#5f7480' };
+export const POWER_LINE = { l345: { c: '#b3124f', w: 3.5 }, l161: { c: '#7a4b9a', w: 2.2 }, l69: { c: '#5f7480', w: 1.6 }, lx: { c: '#9a9a9a', w: 1.4 } };
+export const POWER_BLD = { coal: '#c98f5f', gas: '#e07b00', stack: '#b3261e', shed: '#b9bec4', yard: 'rgba(30,30,32,.55)', tank: '#58b7c9', aux: '#8fa3ad', ehv: 'rgba(179,18,79,.4)' };
+export const POWER_X = 3; // metres of column per MW
+function power(map, e, src, is3d, d) {
+  const line = { 'line-cap': 'butt', 'line-join': 'round' }, is = (...k) => ['in', ['get', '_k'], ['literal', k]];
+  if (e.style === 'power-buildings') return [
+    ['a-line', { id: src + '/w', type: 'fill', source: src, filter: is('yard', 'ehv'), paint: { 'fill-color': byKey(POWER_BLD) } }],
+    is3d ? ['a-3d', { id: src + '/a', type: 'fill-extrusion', source: src, filter: ['has', '_h'], paint: { 'fill-extrusion-color': byKey(POWER_BLD), 'fill-extrusion-height': ['get', '_h'], 'fill-extrusion-opacity': .92 } }]
+      : ['a-line', { id: src + '/a', type: 'fill', source: src, filter: ['has', '_h'], paint: { 'fill-color': byKey(POWER_BLD), 'fill-outline-color': '#14272e' } }],
+    ['a-line', { id: src + '/s', type: 'line', source: src, metadata: { quiet: true }, filter: is('site'), layout: line, paint: { 'line-color': '#f2c230', 'line-width': 3, 'line-dasharray': [3, 1.5] } }],
+    ['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 14.2, filter: is('coal', 'gas', 'shed', 'yard'), layout: label(12, { 'text-offset': [0, 0], 'text-anchor': 'center', 'text-max-width': 8 }), paint: halo }]
+  ];
+  const plant = is(...Object.keys(POWER)), subs = is('ehv', 'psub'), small = is('dsub'), out = Object.entries(POWER_LINE).reverse().flatMap(([k, s]) => [
+    ['a-line', { id: `${src}/${k}-c`, type: 'line', source: src, metadata: { quiet: true }, filter: is(k), layout: line, paint: { 'line-color': '#fff', 'line-width': s.w + 2, 'line-opacity': .7 } }],
+    ['a-line', { id: `${src}/${k}`, type: 'line', source: src, filter: ['all', is(k), ['!', ['has', '_c']]], layout: line, paint: { 'line-color': s.c, 'line-width': s.w } }],
+    ['a-line', { id: `${src}/${k}-u`, type: 'line', source: src, filter: ['all', is(k), ['has', '_c']], layout: line, paint: { 'line-color': s.c, 'line-width': s.w + .8, 'line-dasharray': [2, 1.2] } }]]);
+  if (is3d) {
+    if (!map.getSource(src + '3')) map.addSource(src + '3', { type: 'geojson', data: { type: 'FeatureCollection', features: d.features.filter(f => f.properties['裝置容量_MW']).map(f => ({ ...f, geometry: { type: 'Polygon', coordinates: ring(f.geometry.coordinates, 700, 16) } })) } });
+    // Columns are for the regional view; close up they would hide the plant itself.
+    out.push(['a-3d', { id: src + '/b', type: 'fill-extrusion', source: src + '3', maxzoom: 12.2, paint: { 'fill-extrusion-color': byKey(POWER), 'fill-extrusion-height': ['*', ['get', '_mw'], POWER_X], 'fill-extrusion-opacity': .88 } }]);
+  }
+  const square = (id, filter, size, extra) => ['a-top', { id: src + id, type: 'symbol', source: src, filter, ...extra, layout: label(12, { 'icon-image': ['concat', 'sub-', ['get', '_k']], 'icon-size': size, 'icon-allow-overlap': true, 'text-offset': [0, .9], 'text-max-width': 8 }), paint: halo }];
+  out.push(square('/d', small, ['interpolate', ['linear'], ['zoom'], 10.5, .18, 14, .36], { minzoom: 10.5 }), square('/e', subs, ['interpolate', ['linear'], ['zoom'], 8, .26, 13, .5], {}),
+    ['a-top', { id: src + '/a', type: 'circle', source: src, filter: plant, paint: { 'circle-color': byKey(POWER), 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', '_mw']], 1, 6, 77, 17], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }],
+    ['a-top', { id: src + '/l', type: 'symbol', source: src, filter: plant, layout: label(13, { 'symbol-sort-key': ['-', 0, ['get', '_mw']], 'text-max-width': 9, 'text-offset': [0, 1], 'text-field': ['concat', ['get', 'name'], ['case', ['has', '裝置容量_MW'], ['concat', '\n', ['to-string', ['get', '裝置容量_MW']], ' MW'], '']] }), paint: halo }]);
+  return out;
+}
+
 // Returns layer specs for a themed vector layer. `is3d` picks flat or extruded marks.
 export async function addLocal(map, e, st) {
   const is3d = st.mode === '3d', src = e.id, d = await loadData(e), have = map.getSource(src);
@@ -122,6 +152,7 @@ export async function addLocal(map, e, st) {
   }
   if (!have) map.addSource(src, { type: 'geojson', data: d, attribution: esc(value(e.org)) });
   if (e.style.startsWith('ctsp')) return ctsp(e, src, is3d);
+  if (e.style.startsWith('power')) return power(map, e, src, is3d, d);
   if (e.style === 'wells') {
     const out = [];
     if (is3d) {
@@ -167,6 +198,7 @@ export function addIcons(map) {
   };
   mk('drop', x => { x.beginPath(); x.moveTo(32, 4); x.bezierCurveTo(36, 18, 52, 26, 52, 41); x.arc(32, 41, 20, 0, Math.PI); x.bezierCurveTo(12, 26, 28, 18, 32, 4); x.closePath(); x.fillStyle = '#b23a26'; x.strokeStyle = '#fff'; x.lineWidth = 6; x.stroke(); x.fill(); });
   for (const [k, s] of Object.entries(SETTLE)) mk('set-' + k, x => { const p = new Path2D(s.d); x.scale(1.75, 1.75); x.translate(2.3, 2.3); x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(p); x.fillStyle = s.c; x.fill(p); });
+  for (const [k, c] of Object.entries(POWER_SUB)) mk('sub-' + k, x => { x.fillStyle = '#fff'; x.fillRect(6, 6, 52, 52); x.fillStyle = c; x.fillRect(12, 12, 40, 40); });
   mk('gauge', x => { x.fillStyle = '#fff'; x.fillRect(12, 12, 40, 40); x.fillStyle = '#14272e'; x.fillRect(17, 17, 30, 30); x.fillStyle = '#fff'; for (const y of [23, 31, 39]) x.fillRect(22, y, 12, 3); });
 }
 

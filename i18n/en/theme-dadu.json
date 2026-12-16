@@ -12,10 +12,12 @@
     "d:dikes": "Levees and revetments",
     "d:stations": "Active gauging stations (level, discharge, sediment, rain)",
     "d:ctsp-water": "Science park water: outfall, supply, waterways, ponds",
-    "d:ctsp-buildings": "Science park: TSMC fabs and nearby buildings"
+    "d:ctsp-buildings": "Science park: TSMC fabs and nearby buildings",
+    "d:power": "Central Taiwan power: plants, lines, substations",
+    "d:power-buildings": "Taichung Power Plant buildings and plant sites"
   },
   "presets": { "shalu-basin": "Shalu to Taichung Basin", "qingshui-daya": "Qingshui to Daya", "longjing-wuri": "Longjing to Wuri", "north-south": "Along the plateau, north to south" },
-  "cameras": { "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin", "chen": "Chen Family Pond", "ctsp": "Science park, Taichung", "ctsp-out": "Park outfall and the Wu River" },
+  "cameras": { "power": "Central Taiwan power", "tpp": "Taichung Power Plant", "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin", "chen": "Chen Family Pond", "ctsp": "Science park, Taichung", "ctsp-out": "Park outfall and the Wu River" },
   "scenes": {
     "walk": { "t": "Water walk, 16 Dec", "d": "Five minibus stops, from ponds and old wells on the hilltop down to the springs and creek at its foot." },
     "springs": { "t": "Springs and old settlements", "d": "Drape the 1904 Taiwan Baotu map over the terrain and see how high on the plateau the springs, wells and ponds lie." },
@@ -24,6 +26,8 @@
     "canal": { "t": "Canals and irrigation", "d": "The 1979 land and irrigation map under today's irrigation and drainage canals." },
     "ground": { "t": "The water you can't see", "d": "Each well stands on the ground at a height set by its depth. The taller the column, the deeper the well." },
     "flood": { "t": "When storms reach the foothills", "d": "Flood potential for 650 mm of rain in 24 hours, with water depth shown in 3D." },
+    "power": { "t": "Where central Taiwan's power comes from", "d": "Taichung Power Plant, the Dajia River hydro cascade and wind farms off Changhua feed the region through 345 kV lines. Taller columns mean more capacity." },
+    "tpp": { "t": "Taichung Power Plant: from coal to gas", "d": "Coal yard, boiler houses and chimneys by the sea, with the new gas units taking over on the west side." },
     "ctsp": { "t": "A fab's water, in and out", "d": "TSMC's plants and the science park's water: tap and reclaimed water in, rain to detention ponds, treated wastewater down a pipe to the Wu River." },
     "then": { "t": "Then and now", "d": "A 1921 topographic map on the left, today's aerial photo on the right. Drag the divider to compare." }
   },
