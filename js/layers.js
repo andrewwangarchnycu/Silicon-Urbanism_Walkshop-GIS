@@ -1,15 +1,16 @@
 // Layer factory: turns catalogue entries into MapLibre sources and layers.
 import { t, lang, value, loadData } from './i18n.js';
+import { OSM_URL, osmLayers } from './osm.js';
 export const WRA = 'https://maps.wra.gov.tw/arcgis/rest/services/WMS/GIC_WMS/MapServer';
 const NLSC = id => `https://wmts.nlsc.gov.tw/wmts/${id}/default/GoogleMapsCompatible/{z}/{y}/{x}`;
 const nlsc = value('內政部國土測繪中心');
 
 const base = (key, id, mz) => { const o = lang.bases?.[key] || {}; return { t: t('base.' + key), u: id && NLSC(o.id || id), mz, gray: o.gray }; };
 export const BASES = {
-  gray: base('gray', 'EMAP01', 19), emap: base('emap', 'EMAP5', 19), photo: base('photo', 'PHOTO2', 19), relief: base('relief', 'MOI_SHADERMAP', 17), none: base('none')
+  gray: base('gray', 'EMAP01', 19), emap: base('emap', 'EMAP5', 19), osm: { t: t('base.osm'), u: OSM_URL, vector: true }, photo: base('photo', 'PHOTO2', 19), relief: base('relief', 'MOI_SHADERMAP', 17), none: base('none')
 };
-export const baseSource = b => ({ type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: `<a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">${esc(nlsc)}</a>` });
-export const baseLayer = b => ({ id: 'base', type: 'raster', source: 'base', paint: b.gray ? { 'raster-saturation': -1, 'raster-contrast': -.15, 'raster-brightness-min': .25 } : {} });
+export const baseSource = b => b.vector ? { type: 'vector', url: b.u } : ({ type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: `<a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">${esc(nlsc)}</a>` });
+export const baseLayers = b => b.vector ? osmLayers() : [{ id: 'base', type: 'raster', source: 'base', paint: b.gray ? { 'raster-saturation': -1, 'raster-contrast': -.15, 'raster-brightness-min': .25 } : {} }];
 export const DEM = {
   type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
   tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -47,7 +48,7 @@ export function baseStyle(baseId = 'gray') {
   };
   if (b?.u) {
     s.sources.base = baseSource(b);
-    s.layers.push(baseLayer(b));
+    s.layers.push(...baseLayers(b));
   }
   for (const a of ['a-base', 'a-hist', 'a-raster', 'a-line', 'a-3d', 'a-top', 'a-walk'])
     s.layers.push({ id: a, type: 'background', layout: { visibility: 'none' }, paint: { 'background-opacity': 0 } });

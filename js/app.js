@@ -1,5 +1,6 @@
-import { WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayer, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { WRA, BASES, DEM, WELL, SETTLE, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayers, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
 import { t, field, value, lang, languages, layerTitle, themeName, localizeTheme, applyStatic, switchTo, loadData } from './i18n.js';
+import { PATHS } from './osm.js';
 import { elevation, buildProfile, drawProfile } from './profile.js';
 
 const $ = s => document.querySelector(s), store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
@@ -54,7 +55,7 @@ function setBase(id) {
   S.base = id; drop('base'); dropSource('base'); delete fails.base;
   const b = BASES[id]; if (!b.u) return;
   map.addSource('base', baseSource(b));
-  map.addLayer(baseLayer(b), 'a-base');
+  for (const l of baseLayers(b)) map.addLayer(l, 'a-base');
 }
 function setHist(id) {
   S.hist = id; drop('hist'); dropSource('hist'); delete fails.hist;
@@ -161,7 +162,7 @@ function setCompare(base) {
   if (mapB) { mapB.remove(); mapB = null; }
   $('#mapB').hidden = $('#swipe').hidden = !base;
   if (!base) return save();
-  const b = mapB = new maplibregl.Map({ container: 'mapB', style: baseStyle(base), ...cam(map), maxPitch: 80, minZoom: 6, maxZoom: 19, pixelRatio: Math.min(devicePixelRatio, 2), attributionControl: false, maxTileCacheSize: 60 });
+  const b = mapB = new maplibregl.Map({ container: 'mapB', style: baseStyle(base), ...cam(map), maxPitch: 80, minZoom: 6, maxZoom: 19, pixelRatio: Math.min(devicePixelRatio, 2), attributionControl: false, localIdeographFontFamily: '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif', maxTileCacheSize: 60 });
   b.on('load', () => { if (b === mapB) { terrain(b); b.jumpTo(cam(map)); } });
   link(b, () => map);
   if (wide() && S.tab) split = (420 + innerWidth) / 2 / innerWidth;
@@ -229,6 +230,7 @@ const lyr = e => {
 const floodKey = () => `<div class="legend">${FLOOD.map(f => `<span><i style="background:${f[2]}"></i>${f[0]}</span>`).join('')}</div>`;
 const wellKey = () => `<div class="legend">${Object.values(WELL).map(w => `<span><i class="dot" style="background:${w.c}"></i>${w.t}</span>`).join('')}</div>`;
 const floodPick = () => `<div class="chips" role="group" aria-label="${t('flood.rain')}">${['200', '350', '500', '650'].map(v => `<button class="pill" data-flood="${v}" aria-pressed="${S.flood === v}">${v} mm</button>`).join('')}</div>`;
+const pathKey = () => S.base !== 'osm' ? '' : `<div class="legend">${Object.entries(PATHS).map(([k, p]) => `<span><svg width="30" height="8" aria-hidden="true"><path d="M0 4H30" stroke="${p.c}" stroke-width="${k === 'steps' ? 6 : 3.5}" stroke-dasharray="${p.dash.map(v => v * 3.5)}"/></svg>${t('osm.' + k)}</span>`).join('')}</div><p class="note">${t('osm.note')}</p>`;
 const settleKey = () => `<div class="chips" role="group" aria-label="${t('era.label')}">${[1, 2, 3, 4, 5].map(v => `<button class="pill" data-era="${v}" aria-pressed="${S.era === v}">${t('era.' + v)}</button>`).join('')}</div><div class="legend">${Object.values(SETTLE).map(s => `<span><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><path d="${s.d}" fill="${s.c}"/></svg>${s.t}</span>`).join('')}</div>`;
 function keyFor(e) {
   if (e.style === 'settlements') return settleKey();
@@ -241,7 +243,7 @@ function keyFor(e) {
 const notesHtml = () => !theme.notes ? '' : `<h3>${t('notes.title')}</h3><p class="note">${t('notes.intro')}</p>` + theme.notes.map((n, i) => `<details class="grp hist"><summary><span><small>${esc(n.y)}</small>${esc(n.t)}</span></summary><p>${esc(n.d)}</p><div class="row"><button class="pill" data-note="${i}">${t('notes.go')}</button><small>${esc(t('notes.page', { p: n.p }))}</small></div></details>`).join('') + `<p class="note">${t('notes.source')}: <a href="${esc(theme.notesSource.u)}" target="_blank" rel="noopener">${esc(theme.notesSource.t)}</a></p>`;
 const ll = f => [...f.geometry.coordinates].reverse().join(), gmaps = q => 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: 1, travelmode: 'driving', ...q });
 const navLink = (href, key) => `<a class="pill" href="${esc(href)}" target="_blank" rel="noopener">${t(key)}</a>`;
-const walkHtml = () => !walk ? '' : `<h3>${esc(entries.get(theme.walk).t)}</h3><div class="chips"><button class="pill" data-scene="walk" aria-pressed="${S.scene === 'walk'}">${t('walk.show')}</button>${navLink(gmaps({ origin: ll(walk[0]), destination: ll(walk.at(-1)), waypoints: walk.slice(1, -1).map(ll).join('|') }), 'walk.all')}</div>` +
+const walkHtml = () => !walk ? '' : `<h3>${esc(entries.get(theme.walk).t)}</h3><div class="chips"><button class="pill" data-scene="walk" aria-pressed="${S.scene === 'walk'}">${t('walk.show')}</button>${navLink(gmaps({ origin: ll(walk[0]), destination: ll(walk.at(-1)), waypoints: walk.slice(1, -1).map(ll).join('|') }), 'walk.all')}<button class="pill" data-base="osm" aria-pressed="${S.base === 'osm'}">${t('walk.trails')}</button></div>${pathKey()}` +
   walk.map((f, i) => { const p = f.properties; return `<details class="grp hist"><summary><span><small>${esc(t('walk.meta', { n: p._n, kind: value(p.kind), z: p['海拔'] }))}</small>${esc(p.name)}</span></summary><p>${esc(p['簡介'])}</p><p><b>${t('walk.near')}</b><br>${esc(p['附近資料點']).replace(/\n/g, '<br>')}</p>${p['備註'] ? `<p class="note">${esc(p['備註'])}</p>` : ''}<div class="row"><button class="pill" data-stop="${i}">${t('walk.go')}</button>${navLink(gmaps({ destination: ll(f) }), 'walk.nav')}</div></details>`; }).join('') + `<p class="note">${t('walk.note')}</p><h3>${t('walk.more')}</h3>`;
 const PANELS = {
   scenes: () => walkHtml() + `<p class="note">${t('scenes.intro')}</p>` +
@@ -257,7 +259,7 @@ const PANELS = {
     <p class="note">${t('custom.help')}</p>
     <form id="addForm"><div class="row"><input type="text" name="name" placeholder="${t('custom.name')}" aria-label="${t('custom.name')}"></div><div class="row"><input type="url" name="url" required placeholder="https://…" aria-label="${t('custom.url')}"></div><button class="btn">${t('custom.add')}</button></form>`,
 
-  view: () => `<h3>${t('view.base')}</h3><div class="chips">${Object.entries(BASES).map(([k, b]) => `<button class="pill" data-base="${k}" aria-pressed="${S.base === k}">${b.t}</button>`).join('')}</div>
+  view: () => `<h3>${t('view.base')}</h3><div class="chips">${Object.entries(BASES).map(([k, b]) => `<button class="pill" data-base="${k}" aria-pressed="${S.base === k}">${b.t}</button>`).join('')}</div>${pathKey()}
     ${S.mode === '2d' ? `<h3>3D</h3><p class="note">${t('view.flat')}</p><button class="btn" data-act="to3d">${t('view.to3d')}</button>` : `
     <h3>${t('view.terrain')}</h3><div class="row"><label for="ex">${t('view.exaggeration')}</label><input id="ex" type="range" min="1" max="5" step="0.5" value="${S.ex}"><output>${S.ex}×</output></div>
     <div class="row"><button class="lyr" data-act="bld" aria-pressed="${S.bld}"><i class="box"></i><span>${t('view.buildings')}<small>${t('view.buildingsNote')}</small></span></button></div>
