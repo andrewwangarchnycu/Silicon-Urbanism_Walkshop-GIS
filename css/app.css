@@ -34,10 +34,10 @@ h1, h2, h3, p { margin: 0; }
 .icon svg { width: 22px; height: 22px; }
 
 /* header */
-#top { position: fixed; z-index: 5; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 10px); right: calc(var(--sar, 0px) + 68px); display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; pointer-events: none; }
+#top { position: fixed; z-index: 5; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 10px); display: flex; gap: 8px; align-items: stretch; pointer-events: none; }
 #top > * { pointer-events: auto; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
 #brand { padding: 6px 14px 7px; }
-#brand h1 { font-size: 19px; line-height: 1.25; font-weight: 700; letter-spacing: .03em; text-wrap: balance; }
+#brand h1 { font-size: 19px; line-height: 1.25; font-weight: 700; letter-spacing: .06em; }
 #brand p { font-size: 12px; line-height: 1.3; color: var(--muted); }
 #brand select { margin-top: 2px; border: 0; background: none; font-size: 16px; }
 #mode { display: flex; padding: 4px; gap: 2px; align-items: center; }
@@ -166,10 +166,10 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 body.sheet #timeline, body.sheet .maplibregl-ctrl-bottom-right, body.carded #timeline { visibility: hidden; }
 
 @media (max-width: 739px) { .chips:has(+ #chart) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px; } .chips:has(+ #chart) .pill { flex: none; } }
-@media (max-width: 480px) { #brand { padding: 6px 12px; } #brand h1 { font-size: 17px; line-height: 1.2; letter-spacing: 0; } #lang { padding: 0 9px; } #lang svg { display: none; } }
+@media (max-width: 480px) { #brand { padding: 6px 12px; } #brand h1 { font-size: 17px; line-height: 1.2; letter-spacing: .02em; max-width: 5em; } #lang { padding: 0 9px; } #lang svg { display: none; } }
 @media (max-width: 400px) { #brand p { display: none; } #brand { display: flex; align-items: center; } }
 /* iPhone landscape */
-@media (max-height: 480px) { #top { flex-wrap: nowrap; } #brand { min-width: 0; } #brand h1 { font-size: 15px; letter-spacing: 0; } #panel { height: calc(100dvh - var(--tabs) - var(--sab) - 70px); } #brand p { display: none; } #brand { display: flex; align-items: center; } }
+@media (max-height: 480px) { #panel { height: calc(100dvh - var(--tabs) - var(--sab) - 70px); } #brand p { display: none; } #brand { display: flex; align-items: center; } }
 /* iPad and wider: rail + side panel */
 @media (min-width: 740px) and (min-height: 481px) {
   :root { --rail: 72px; }
