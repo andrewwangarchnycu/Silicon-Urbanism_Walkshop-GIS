@@ -2,6 +2,7 @@
   "title": "Dadu Plateau",
   "subtitle": "Dadushan, Taichung",
   "local": {
+    "d:walk": "Dadushan water walk, Wed 16 Dec",
     "d:springs": "Springs, wells and ponds (29 sites)",
     "d:settlements": "Qing-era settlements and their water (66 sites)",
     "d:wells": "Groundwater wells and depth (231 wells)",
@@ -14,6 +15,7 @@
   "presets": { "shalu-basin": "Shalu to Taichung Basin", "qingshui-daya": "Qingshui to Daya", "longjing-wuri": "Longjing to Wuri", "north-south": "Along the plateau, north to south" },
   "cameras": { "west": "West slope from the coast", "south": "North from the Dadu River mouth", "north": "South from the Dajia River", "east": "East slope from the basin", "chen": "Chen Family Pond" },
   "scenes": {
+    "walk": { "t": "Water walk, 16 Dec", "d": "Five minibus stops, from ponds and old wells on the hilltop down to the springs and creek at its foot." },
     "springs": { "t": "Springs and old settlements", "d": "Drape the 1904 Taiwan Baotu map over the terrain and see how high on the plateau the springs, wells and ponds lie." },
     "settle": { "t": "How settlers found water", "d": "Sixty-six Qing-era settlements by water source: springs at the foot, wells on the gentle slopes, ponds on top, canals on the plain. Step through the periods in the Layers panel." },
     "pond": { "t": "Chen Family Pond and hilltop water", "d": "Fly to the top, about 270 m up, and see how people stored rain in ponds where there were no springs." },

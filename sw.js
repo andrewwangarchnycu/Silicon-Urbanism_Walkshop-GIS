@@ -1,6 +1,6 @@
 // App shell: network first, cache fallback. Map tiles: cache first, capped.
-const SHELL = 'shell-v3', TILES = 'tiles-v1', MAX = 1200;
-const FILES = ['./', 'css/app.css', 'js/app.js', 'js/i18n.js', 'js/layers.js', 'js/profile.js', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'themes/index.json', 'themes/dadu.json', 'data/catalog.json', 'data/legend.json', 'data/dadu-springs.geojson', 'data/dadu-settlements.geojson', 'data/dadu-wells.geojson', 'data/dadu-flood.json', 'data/dadu-rivers.geojson', 'data/dadu-drains.geojson', 'data/dadu-dikes.geojson', 'data/dadu-stations.geojson'];
+const SHELL = 'shell-v4', TILES = 'tiles-v1', MAX = 1200;
+const FILES = ['./', 'css/app.css', 'js/app.js', 'js/i18n.js', 'js/layers.js', 'js/profile.js', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'themes/index.json', 'themes/dadu.json', 'data/catalog.json', 'data/legend.json', 'data/dadu-springs.geojson', 'data/dadu-walk.geojson', 'data/dadu-settlements.geojson', 'data/dadu-wells.geojson', 'data/dadu-flood.json', 'data/dadu-rivers.geojson', 'data/dadu-drains.geojson', 'data/dadu-dikes.geojson', 'data/dadu-stations.geojson'];
 // Languages: add each new folder's files here to make it available offline from the first visit.
 for (const l of ['zh-Hant', 'en']) FILES.push(`i18n/${l}/ui.json`, `i18n/${l}/manifest.webmanifest`);
 FILES.push('i18n/index.json', 'i18n/en/layers.json', 'i18n/en/theme-dadu.json', 'i18n/en/data-dadu.json');

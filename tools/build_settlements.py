@@ -25,12 +25,14 @@ extra = json.load(open(os.path.join(HERE, 'springs_extra.json'), encoding='utf-8
 new = {e['id'] for e in extra['add']}; d['features'] = [f for f in d['features'] if f['id'] not in new]
 for f in d['features']:
     if str(f['id']) in extra['notes']: f['properties']['備註'] = extra['notes'][str(f['id'])]
+for f in d['features']:
+    if str(f['id']) in extra['move']: f['geometry']['coordinates'] = extra['move'][str(f['id'])]
 for e in extra['add']:
     d['features'].append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [e['lon'], e['lat']]}, 'properties': {k: v for k, v in e.items() if k not in ('id', 'lon', 'lat')}, 'id': e['id']})
 dump(path, d); print(len(d['features']), 'springs, wells and ponds')
 
 # English settlement names and notes come from the same table. Keep the file's readable layout.
-s = open(EN, encoding='utf-8').read(); cut = s.find(',\n  "d:settlements"')
+s = open(EN, encoding='utf-8').read(); cut = s.find(',\n  "d:settlements"')  # must stay the last section
 if cut < 0: cut = s.rstrip().rfind('\n}')
 body = ',\n'.join(f'    "{k}": {json.dumps(v, ensure_ascii=False)}' for k, v in names.items())
 open(EN, 'w', encoding='utf-8', newline='\n').write(s[:cut] + ',\n  "d:settlements": {\n' + body + '\n  }\n}\n'); json.load(open(EN, encoding='utf-8'))

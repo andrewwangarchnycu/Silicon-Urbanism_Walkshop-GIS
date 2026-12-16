@@ -49,7 +49,7 @@ export function baseStyle(baseId = 'gray') {
     s.sources.base = baseSource(b);
     s.layers.push(baseLayer(b));
   }
-  for (const a of ['a-base', 'a-hist', 'a-raster', 'a-line', 'a-3d', 'a-top'])
+  for (const a of ['a-base', 'a-hist', 'a-raster', 'a-line', 'a-3d', 'a-top', 'a-walk'])
     s.layers.push({ id: a, type: 'background', layout: { visibility: 'none' }, paint: { 'background-opacity': 0 } });
   return s;
 }
@@ -105,6 +105,17 @@ export async function addLocal(map, e, st) {
     } else out.push(['a-top', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': wellColor, 'circle-radius': ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'depth'], 4]], 2, 4, 17, 13], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-opacity': .92 } }]);
     out.push(['a-top', { id: src + '/l', type: 'symbol', source: src, minzoom: 13, layout: label(12, { 'text-field': ['concat', ['get', 'name'], ['case', ['has', 'depth'], ['concat', '  ', ['to-string', ['get', 'depth']], ' m'], '']] }), paint: halo }]);
     return out;
+  }
+  if (e.style === 'walk') {
+    // The line only links stops in order, so it is dashed and takes no taps.
+    if (!map.getSource(src + '3')) map.addSource(src + '3', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d.features.map(f => f.geometry.coordinates) } } });
+    return [
+      ['a-line', { id: src + '/c', type: 'line', source: src + '3', metadata: { quiet: true }, paint: { 'line-color': '#fff', 'line-width': 6, 'line-opacity': .8 } }],
+      ['a-line', { id: src + '/d', type: 'line', source: src + '3', metadata: { quiet: true }, paint: { 'line-color': '#14272e', 'line-width': 3, 'line-dasharray': [2, 1.5] } }],
+      ['a-walk', { id: src + '/a', type: 'circle', source: src, paint: { 'circle-color': '#14272e', 'circle-radius': 15, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } }],
+      ['a-walk', { id: src + '/n', type: 'symbol', source: src, layout: { 'text-field': ['to-string', ['get', '_n']], 'text-font': ['Noto Sans Regular'], 'text-size': 16, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#fff' } }],
+      ['a-walk', { id: src + '/l', type: 'symbol', source: src, layout: label(15, { 'text-offset': [0, 1.2], 'text-allow-overlap': true }), paint: { ...halo, 'text-halo-width': 2 } }]
+    ];
   }
   if (e.style === 'settlements') {
     return [['a-top', { id: src + '/a', type: 'symbol', source: src, filter: ['<=', ['get', '_era'], st.era], layout: label(13, { 'icon-image': ['concat', 'set-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, .3, 14, .45], 'icon-allow-overlap': true, 'text-offset': [0, .8] }), paint: halo }]];
