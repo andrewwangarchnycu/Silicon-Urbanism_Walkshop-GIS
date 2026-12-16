@@ -28,7 +28,7 @@ try: txt = raw.decode('utf-8-sig')
 except UnicodeDecodeError: txt = raw.decode('cp950')
 for r in csv.DictReader(txt.splitlines()):
     if not r.get('經度'): continue
-    fs.append(ft({'type': 'Point', 'coordinates': [float(r['經度']), float(r['緯度'])]}, {'name': r['名稱'], 'kind': r['類型'], '位置': r['位置'], '簡介': r['簡介']}))
+    fs.append(ft({'type': 'Point', 'coordinates': [float(r['經度']), float(r['緯度'])]}, {'name': r['名稱'], 'kind': r['類型'], '位置': r['位置'], '簡介': r['簡介']}) | {'id': int(r['編號'])})
 dump('dadu-springs.geojson', fc(fs)); print({f['properties']['kind'] for f in fs}, len(fs))
 
 # ---- groundwater wells

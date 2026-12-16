@@ -1,14 +1,18 @@
-import { WRA, BASES, DEM, WELL, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { WRA, BASES, DEM, WELL, FLOOD, FLOOD_X, WELL_X, getJSON, baseStyle, baseSource, baseLayer, rasterSource, addLocal, addIcons, parseCustom, esc } from './layers.js';
+import { t, field, value, lang, languages, layerTitle, themeName, localizeTheme, applyStatic, switchTo } from './i18n.js';
 import { elevation, buildProfile, drawProfile } from './profile.js';
 
 const $ = s => document.querySelector(s), store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
-const GROUPS = { theme: '主題圖層', history: '百年歷史地圖', river: '河川與流域', station: '水文測站', ground: '地下水與地層下陷', supply: '水庫與水源保護', irrigation: '灌溉渠道', flood: '淹水與防洪排水', coast: '海岸', geo: '地形與地質敏感', land: '土地利用與界線', custom: '我加入的圖層' };
+const GROUPS = ['theme', 'history', 'river', 'station', 'ground', 'supply', 'irrigation', 'flood', 'coast', 'geo', 'land', 'custom'];
 const wide = () => matchMedia('(min-width: 740px) and (min-height: 481px)').matches;
 const hash = new URLSearchParams(location.hash.slice(1));
 
 const [themes, catalog, legend] = await Promise.all([getJSON('themes/index.json'), getJSON('data/catalog.json'), getJSON('data/legend.json')]);
 const themeId = themes.find(t => t.id === hash.get('t'))?.id || themes[0].id;
-const theme = await getJSON(`themes/${themeId}.json`);
+const theme = await localizeTheme(await getJSON(`themes/${themeId}.json`));
+applyStatic();
+// `src` keeps the Chinese title so search works in both languages.
+for (const l of catalog) { l.src = l.t; l.t = layerTitle(l); }
 
 const entries = new Map();
 for (const l of theme.local) entries.set(l.id, { ...l, g: 'theme', k: 'local', water: 1, [theme.coverageFlag]: 1 });
@@ -34,8 +38,8 @@ map.on('error', e => {
   const id = e.sourceId; if (!id) return;
   fails[id] = (fails[id] || 0) + 1;
   if (fails[id] !== 3) return;
-  S.bad.add(id); const n = id === 'hist' ? entries.get(S.hist)?.t : id === 'base' ? '底圖' : id === 'dem' ? '地形高程' : entries.get(id)?.t;
-  if (n) toast(`「${n}」的來源伺服器沒有回應，稍後再試`);
+  S.bad.add(id); const n = id === 'hist' ? entries.get(S.hist)?.t : id === 'base' ? t('error.base') : id === 'dem' ? t('error.dem') : entries.get(id)?.t;
+  if (n) toast(t('error.source', { name: n }));
   if (S.tab === 'layers') renderPanel();
 });
 
@@ -47,8 +51,8 @@ function dropSource(id) { if (map.getSource(id)) map.removeSource(id); }
 function setBase(id) {
   S.base = id; drop('base'); dropSource('base'); delete fails.base;
   const b = BASES[id]; if (!b.u) return;
-  map.addSource('base', { type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: '內政部國土測繪中心' });
-  map.addLayer({ id: 'base', type: 'raster', source: 'base' }, 'a-base');
+  map.addSource('base', baseSource(b));
+  map.addLayer(baseLayer(b), 'a-base');
 }
 function setHist(id) {
   S.hist = id; drop('hist'); dropSource('hist'); delete fails.hist;
@@ -64,7 +68,7 @@ function setHist(id) {
 const token = {};
 async function showLayer(l) {
   const e = entries.get(l.id); if (!e) return;
-  const t = token[l.id] = Symbol();
+  const mine = token[l.id] = Symbol();
   if (e.k !== 'local') {
     if (!map.getSource(l.id)) map.addSource(l.id, rasterSource(e));
     if (!map.getLayer(l.id)) map.addLayer({ id: l.id, type: 'raster', source: l.id, paint: { 'raster-opacity': l.op } }, 'a-raster');
@@ -72,11 +76,11 @@ async function showLayer(l) {
   }
   try {
     const specs = await addLocal(map, e, S);
-    if (token[l.id] !== t || !S.layers.includes(l)) return;
+    if (token[l.id] !== mine || !S.layers.includes(l)) return;
     drop(l.id);
     for (const [before, spec] of specs) map.addLayer(spec, before);
     applyOpacity(l);
-  } catch (err) { console.error(err); S.bad.add(l.id); toast(`「${e.t}」載入失敗`); }
+  } catch (err) { console.error(err); S.bad.add(l.id); toast(t('error.layer', { name: e.t })); }
 }
 function hideLayer(id) { token[id] = null; drop(id); dropSource(id); dropSource(id + '3'); delete fails[id]; S.bad.delete(id); }
 function applyOpacity(l) {
@@ -163,12 +167,12 @@ $('#swipe').onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.
 $('#cmp').onclick = () => {
   if (S.cmp) return setCompare(null);
   if (!S.hist) setHist(theme.timeline[1].id);
-  setCompare('photo'); toast('左：歷史地圖　右：今日航照');
+  setCompare('photo'); toast(t('time.compareHint'));
 };
 
 /* ---------- timeline ---------- */
 let playT;
-$('#years').innerHTML = theme.timeline.map(t => `<button data-id="${esc(t.id)}">${t.y}</button>`).join('') + '<button data-id="">今日</button>';
+$('#years').innerHTML = theme.timeline.map(y => `<button data-id="${esc(y.id)}">${y.y}</button>`).join('') + `<button data-id="">${t('time.today')}</button>`;
 $('#years').onclick = e => { const b = e.target.closest('button'); if (b) { stop(); S.scene = null; setHist(b.dataset.id || null); if (S.tab === 'layers') renderPanel(); } };
 function renderTimeline() {
   const e = entries.get(S.hist);
@@ -176,43 +180,42 @@ function renderTimeline() {
     const on = b.dataset.id === (S.hist || ''); b.setAttribute('aria-pressed', on);
     if (on) { const y = $('#years'); y.scrollTo({ left: b.offsetLeft - y.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }
   });
-  $('#histName').textContent = e ? `${e.y || ''} ${e.t}` : `今日：${BASES[S.base].t}`;
+  $('#histName').textContent = e ? `${e.y || ''} ${e.t}` : t('time.todayBase', { base: BASES[S.base].t });
   $('#histName').title = $('#histName').textContent;
   $('#histOp').value = S.histOp * 100; $('#histOp').disabled = !e;
 }
 $('#histOp').oninput = e => { S.histOp = e.target.value / 100; if (map.getLayer('hist')) map.setPaintProperty('hist', 'raster-opacity', S.histOp); save(); };
-function stop() { clearInterval(playT); playT = null; $('#play').setAttribute('aria-label', '依年代播放'); $('#play path').setAttribute('d', 'M8 5.5v13l10.5-6.5z'); }
+function stop() { clearInterval(playT); playT = null; $('#play').setAttribute('aria-label', t('time.play')); $('#play path').setAttribute('d', 'M8 5.5v13l10.5-6.5z'); }
 $('#play').onclick = () => {
   if (playT) return stop();
   const ids = [...theme.timeline.map(t => t.id), null]; let i = ids.indexOf(S.hist); if (i >= ids.length - 1) i = -1;
   const next = () => { i++; setHist(ids[i]); if (i >= ids.length - 1) stop(); };
-  playT = setInterval(next, 3500); $('#play').setAttribute('aria-label', '停止播放'); $('#play path').setAttribute('d', 'M7 6h3.500v12H7zM13.500 6H17v12h-3.500z'); next();
+  playT = setInterval(next, 3500); $('#play').setAttribute('aria-label', t('time.stop')); $('#play path').setAttribute('d', 'M7 6h3.500v12H7zM13.500 6H17v12h-3.500z'); next();
 };
 
 /* ---------- panels ---------- */
-const TITLES = { scenes: '導覽', layers: '圖層', view: '立體與底圖', profile: '地形水文剖面', about: '說明與資料來源' };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openTab(S.tab === b.dataset.tab ? null : b.dataset.tab));
 $('#panelClose').onclick = () => openTab(null);
-function openTab(t) {
-  if (S.tab === 'profile' && t !== 'profile') clearProfile();
-  S.tab = t; closeCard();
-  $('#panel').hidden = !t; document.body.classList.toggle('sheet', !!t);
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+function openTab(tab) {
+  if (S.tab === 'profile' && tab !== 'profile') clearProfile();
+  S.tab = tab; closeCard();
+  $('#panel').hidden = !tab; document.body.classList.toggle('sheet', !!tab);
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
   if (ready) map.easeTo({ padding: sheetPad(), duration: 350 });
-  if (!t) return;
-  $('#panelTitle').textContent = TITLES[t]; $('#panelBody').scrollTop = 0; renderPanel();
-  if (t === 'profile') runProfile(S.line, true);
+  if (!tab) return;
+  $('#panelTitle').textContent = t('title.' + tab); $('#panelBody').scrollTop = 0; renderPanel();
+  if (tab === 'profile') runProfile(S.line, true);
 }
 const body = $('#panelBody');
 function renderPanel() { const y = body.scrollTop; body.innerHTML = PANELS[S.tab](); body.scrollTop = y; if (S.tab === 'layers') listLayers(); }
 
 const lyr = e => {
   const radio = e.g === 'history', on = radio ? S.hist === e.id : S.layers.some(l => l.id === e.id);
-  return `<button class="lyr${radio ? ' radio' : ''}" data-layer="${esc(e.id)}" aria-pressed="${on}"><i class="box"></i><span>${e.y && radio ? `${e.y}　` : ''}${esc(e.t)}<small>${esc(e.org)}</small></span></button>`;
+  return `<button class="lyr${radio ? ' radio' : ''}" data-layer="${esc(e.id)}" aria-pressed="${on}"><i class="box"></i><span>${e.y && radio ? `${e.y} &nbsp;` : ''}${esc(e.t)}<small>${esc(value(e.org))}</small></span></button>`;
 };
 const floodKey = () => `<div class="legend">${FLOOD.map(f => `<span><i style="background:${f[2]}"></i>${f[0]}</span>`).join('')}</div>`;
 const wellKey = () => `<div class="legend">${Object.values(WELL).map(w => `<span><i class="dot" style="background:${w.c}"></i>${w.t}</span>`).join('')}</div>`;
-const floodPick = () => `<div class="chips" role="group" aria-label="24 小時累積雨量">${['200', '350', '500', '650'].map(v => `<button class="pill" data-flood="${v}" aria-pressed="${S.flood === v}">${v} mm</button>`).join('')}</div>`;
+const floodPick = () => `<div class="chips" role="group" aria-label="${t('flood.rain')}">${['200', '350', '500', '650'].map(v => `<button class="pill" data-flood="${v}" aria-pressed="${S.flood === v}">${v} mm</button>`).join('')}</div>`;
 function keyFor(e) {
   if (e.style === 'flood') return floodPick() + floodKey();
   if (e.style === 'wells') return wellKey();
@@ -221,42 +224,43 @@ function keyFor(e) {
 }
 
 const PANELS = {
-  scenes: () => `<p class="note">從一個問題開始看這座台地。點選後會切換地圖、圖層與視角。</p>` +
+  scenes: () => `<p class="note">${t('scenes.intro')}</p>` +
     theme.scenes.map(s => `<button class="scene" data-scene="${s.id}" aria-pressed="${S.scene === s.id}"><b>${esc(s.t)}<i>${s.mode.toUpperCase()}</i></b><span>${esc(s.d)}</span></button>`).join('') +
-    `<div class="chips" style="margin-top:14px"><button class="btn alt" data-act="share">分享目前畫面</button></div>`,
+    `<div class="chips" style="margin-top:14px"><button class="btn alt" data-act="share">${t('scenes.share')}</button></div>`,
 
-  layers: () => `${S.layers.length ? `<h3>使用中</h3>` + [...S.layers].reverse().map(l => { const e = entries.get(l.id); return `<div class="act"><div class="row"><span>${esc(e.t)}${S.bad.has(l.id) ? '<br><span class="bad">來源沒有回應</span>' : ''}</span><input type="range" min="5" max="100" value="${l.op * 100}" data-op="${esc(l.id)}" aria-label="${esc(e.t)} 透明度"><button class="icon" data-layer="${esc(l.id)}" aria-label="移除 ${esc(e.t)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${keyFor(e)}</div>`; }).join('') : ''}
-    <h3>圖層目錄</h3>
-    <input type="search" id="q" placeholder="搜尋圖層，例如：地下水、堡圖" value="${esc(S.q)}" aria-label="搜尋圖層">
-    <div class="chips"><button class="pill" data-all="0" aria-pressed="${!S.all}">${esc(theme.title)}範圍</button><button class="pill" data-all="1" aria-pressed="${S.all}">全臺灣</button></div>
+  layers: () => `${S.layers.length ? `<h3>${t('layers.active')}</h3>` + [...S.layers].reverse().map(l => { const e = entries.get(l.id); return `<div class="act"><div class="row"><span>${esc(e.t)}${S.bad.has(l.id) ? '<br><span class="bad">' + t('layers.bad') + '</span>' : ''}</span><input type="range" min="5" max="100" value="${l.op * 100}" data-op="${esc(l.id)}" aria-label="${esc(t('layers.opacity', { name: e.t }))}"><button class="icon" data-layer="${esc(l.id)}" aria-label="${esc(t('layers.remove', { name: e.t }))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${keyFor(e)}</div>`; }).join('') : ''}
+    <h3>${t('layers.catalogue')}</h3>
+    <input type="search" id="q" placeholder="${t('layers.searchHint')}" value="${esc(S.q)}" aria-label="${t('layers.search')}">
+    <div class="chips"><button class="pill" data-all="0" aria-pressed="${!S.all}">${esc(t('layers.area', { theme: theme.title }))}</button><button class="pill" data-all="1" aria-pressed="${S.all}">${t('layers.all')}</button></div>
     <div id="list"></div>
-    <h3>加入自己的圖層</h3>
-    <p class="note">貼上 XYZ 圖磚、WMS（含 LAYERS=）、ArcGIS MapServer 或 GeoJSON 網址。來源須為 https 且允許跨網域讀取。只存在這台裝置。</p>
-    <form id="addForm"><div class="row"><input type="text" name="name" placeholder="圖層名稱" aria-label="圖層名稱"></div><div class="row"><input type="url" name="url" required placeholder="https://…" aria-label="圖層網址"></div><button class="btn">加入圖層</button></form>`,
+    <h3>${t('custom.title')}</h3>
+    <p class="note">${t('custom.help')}</p>
+    <form id="addForm"><div class="row"><input type="text" name="name" placeholder="${t('custom.name')}" aria-label="${t('custom.name')}"></div><div class="row"><input type="url" name="url" required placeholder="https://…" aria-label="${t('custom.url')}"></div><button class="btn">${t('custom.add')}</button></form>`,
 
-  view: () => `<h3>底圖</h3><div class="chips">${Object.entries(BASES).map(([k, b]) => `<button class="pill" data-base="${k}" aria-pressed="${S.base === k}">${b.t}</button>`).join('')}</div>
-    ${S.mode === '2d' ? `<h3>3D</h3><p class="note">目前為 2D。切到 3D 後，地圖會鋪在地形上，井深與淹水深度會立起來。</p><button class="btn" data-act="to3d">切換到 3D</button>` : `
-    <h3>地形</h3><div class="row"><label for="ex">垂直誇張</label><input id="ex" type="range" min="1" max="5" step="0.5" value="${S.ex}"><output>${S.ex}×</output></div>
-    <div class="row"><button class="lyr" data-act="bld" aria-pressed="${S.bld}"><i class="box"></i><span>3D 建物<small>OpenStreetMap，拉近後顯示</small></span></button></div>
-    <h3>視角</h3><div class="chips">${theme.cameras.map((c, i) => `<button class="pill" data-cam="${i}">${esc(c.t)}</button>`).join('')}</div>`}
-    <h3>資料視覺化</h3>${['d:flood', 'd:wells'].map(id => entries.get(id)).filter(Boolean).map(e => lyr(e) + (S.layers.some(l => l.id === e.id) ? keyFor(e) : '')).join('')}
-    <p class="note">3D 時，淹水柱高為代表水深的 ${FLOOD_X} 倍，井柱高為井深的 ${WELL_X} 倍。井柱往上立，是為了看得見；實際是往地下延伸，真實關係請看「剖面」。</p>`,
+  view: () => `<h3>${t('view.base')}</h3><div class="chips">${Object.entries(BASES).map(([k, b]) => `<button class="pill" data-base="${k}" aria-pressed="${S.base === k}">${b.t}</button>`).join('')}</div>
+    ${S.mode === '2d' ? `<h3>3D</h3><p class="note">${t('view.flat')}</p><button class="btn" data-act="to3d">${t('view.to3d')}</button>` : `
+    <h3>${t('view.terrain')}</h3><div class="row"><label for="ex">${t('view.exaggeration')}</label><input id="ex" type="range" min="1" max="5" step="0.5" value="${S.ex}"><output>${S.ex}×</output></div>
+    <div class="row"><button class="lyr" data-act="bld" aria-pressed="${S.bld}"><i class="box"></i><span>${t('view.buildings')}<small>${t('view.buildingsNote')}</small></span></button></div>
+    <h3>${t('view.cameras')}</h3><div class="chips">${theme.cameras.map((c, i) => `<button class="pill" data-cam="${i}">${esc(c.t)}</button>`).join('')}</div>`}
+    <h3>${t('view.data')}</h3>${['d:flood', 'd:wells'].map(id => entries.get(id)).filter(Boolean).map(e => lyr(e) + (S.layers.some(l => l.id === e.id) ? keyFor(e) : '')).join('')}
+    <p class="note">${t('view.note', { flood: FLOOD_X, well: WELL_X })}</p>`,
 
-  profile: () => `<div class="chips">${theme.profile.presets.map((p, i) => `<button class="pill" data-line="${i}" aria-pressed="${JSON.stringify(p.line) === JSON.stringify(S.line)}">${esc(p.t)}</button>`).join('')}<button class="pill" data-act="draw" aria-pressed="${!!drawing}">${drawing ? '請在地圖點兩下…' : '自己畫一條'}</button></div>
-    <div id="chart"><p class="note">計算中…</p></div><div id="chartInfo"></div>`,
+  profile: () => `<div class="chips">${theme.profile.presets.map((p, i) => `<button class="pill" data-line="${i}" aria-pressed="${JSON.stringify(p.line) === JSON.stringify(S.line)}">${esc(p.t)}</button>`).join('')}<button class="pill" data-act="draw" aria-pressed="${!!drawing}">${t(drawing ? 'profile.drawing' : 'profile.draw')}</button></div>
+    <div id="chart"><p class="note">${t('profile.busy')}</p></div><div id="chartInfo"></div>`,
 
-  about: () => `<p class="note">以步行工作坊為目的製作的水資源圖台。圖層直接連到各機關的公開服務，內容與更新以原單位為準，不能作為工程、防災或產權依據。</p>
-    <h3>資料來源</h3><p class="note">
-    經濟部水利署 GIC 公開圖資服務（${catalog.filter(l => l.k === 'wra').length} 層）<br>農業部農田水利署 灌排渠道系統圖<br>內政部國土測繪中心 WMTS<br>臺中市政府都市發展局 大肚台地湧泉水井水堀調查（政府資料開放授權）<br>中央研究院 GIS 專題中心 臺灣／臺中百年歷史地圖（${catalog.filter(l => l.g === 'history').length} 幅）<br>OpenStreetMap 貢獻者、OpenFreeMap（建物）<br>AWS Terrain Tiles（地形高程）</p>
-    <h3>使用時請留意</h3><p class="note">歷史地圖經後人對位，與今日地形會有數十公尺誤差。湧泉調查約為 2020 年前後公開，部分湧泉已乾涸。淹水潛勢、井位與渠道在本站以 2026 年 12 月擷取的快照繪製 3D；圖層目錄內的水利署圖層則為即時連線。剖面上的井與泉是把沿線 ${theme.profile.buffer} 公尺內的點投影到線上。</p>
-    <h3>加到主畫面</h3><p class="note">在 iPhone 或 iPad 的 Safari 點「分享」，選「加入主畫面」，就能全螢幕開啟。看過的圖磚會暫存，收訊不佳時仍可檢視。</p>`
+  about: () => {
+    const note = (k, v) => `<p class="note">${t(k, v).replace(/\n/g, '<br>')}</p>`, h = k => `<h3>${t(k)}</h3>`;
+    return note('about.intro') + (t('about.language') ? note('about.language') : '') +
+      h('about.sources') + note('about.sourceList', { wra: catalog.filter(l => l.k === 'wra').length, history: catalog.filter(l => l.g === 'history').length }) +
+      h('about.caution') + note('about.cautionText', { buffer: theme.profile.buffer }) + h('about.install') + note('about.installText');
+  }
 };
 
 function listLayers() {
   const q = S.q.trim().toLowerCase(), has = e => S.all || e[theme.coverageFlag] || ['geo', 'land', 'custom'].includes(e.g), by = {};
-  for (const e of entries.values()) if (has(e) && (!q || (e.t + e.org + (e.y || '')).toLowerCase().includes(q))) (by[e.g] ??= []).push(e);
+  for (const e of entries.values()) if (has(e) && (!q || [e.t, e.src, e.org, value(e.org), e.y].join(' ').toLowerCase().includes(q))) (by[e.g] ??= []).push(e);
   by.history?.sort((a, b) => (a.y || 9999) - (b.y || 9999));
-  $('#list').innerHTML = Object.entries(GROUPS).filter(([g]) => by[g]).map(([g, t]) => `<details class="grp" data-g="${g}"${q || S.open.has(g) ? ' open' : ''}><summary>${t} <small>${by[g].length}</small></summary>${by[g].map(lyr).join('')}${g === 'custom' ? '<button class="btn alt" data-act="clear">清除全部自訂圖層</button>' : ''}</details>`).join('') || `<p class="note" style="padding:12px 0">沒有符合「${esc(S.q)}」的圖層。${S.all ? '' : '試試切換到「全臺灣」。'}</p>`;
+  $('#list').innerHTML = GROUPS.filter(g => by[g]).map(g => `<details class="grp" data-g="${g}"${q || S.open.has(g) ? ' open' : ''}><summary>${t('group.' + g)} <small>${by[g].length}</small></summary>${by[g].map(lyr).join('')}${g === 'custom' ? `<button class="btn alt" data-act="clear">${t('custom.clear')}</button>` : ''}</details>`).join('') || `<p class="note" style="padding:12px 0">${esc(t('layers.none', { q: S.q }))} ${S.all ? '' : t('layers.tryAll')}</p>`;
   $('#list').querySelectorAll('details').forEach(d => d.ontoggle = () => { if (!S.q) S.open[d.open ? 'add' : 'delete'](d.dataset.g); });
 }
 
@@ -269,24 +273,24 @@ body.addEventListener('click', async ev => {
   else if (d.base) { setBase(d.base); renderTimeline(); renderPanel(); save(); }
   else if (d.cam) { if (!wide()) openTab(null); map.flyTo({ ...fit(theme.cameras[d.cam]), duration: 2500 }); }
   else if (d.line) { drawing = null; runProfile(theme.profile.presets[d.line].line, true); }
-  else if (d.act === 'draw') { drawing = drawing ? null : []; renderPanel(); if (drawing) { $('#chart').innerHTML = '<p class="note">在地圖上點起點，再點終點。</p>'; toast('點選剖面起點'); } else runProfile(S.line); }
+  else if (d.act === 'draw') { drawing = drawing ? null : []; renderPanel(); if (drawing) { $('#chart').innerHTML = `<p class="note">${t('profile.drawHelp')}</p>`; toast(t('profile.first')); } else runProfile(S.line); }
   else if (d.act === 'to3d') setMode('3d');
-  else if (d.act === 'bld') { S.bld = !S.bld; buildings(); if (S.bld && map.getZoom() < 13) toast('拉近到街區尺度就會出現建物'); renderPanel(); save(); }
+  else if (d.act === 'bld') { S.bld = !S.bld; buildings(); if (S.bld && map.getZoom() < 13) toast(t('view.buildingsZoom')); renderPanel(); save(); }
   else if (d.act === 'clear') { const c = store.get('custom', []); store.set('custom', []); for (const e of c) { if (S.layers.some(l => l.id === e.id)) toggleLayer(e.id); entries.delete(e.id); } renderPanel(); }
   else if (d.act === 'share') {
-    try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast('已複製連結'); } } catch (e) { if (e.name !== 'AbortError') toast('無法分享，請直接複製網址列'); }
+    try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast(t('share.copied')); } } catch (e) { if (e.name !== 'AbortError') toast(t('share.failed')); }
   }
 });
 body.addEventListener('input', ev => {
-  const t = ev.target;
-  if (t.id === 'q') { S.q = t.value; listLayers(); }
-  else if (t.dataset.op) { const l = S.layers.find(l => l.id === t.dataset.op); l.op = t.value / 100; applyOpacity(l); save(); }
-  else if (t.id === 'ex') { S.ex = +t.value; t.nextElementSibling.textContent = S.ex + '×'; terrain(map); if (mapB) terrain(mapB); save(); }
+  const el = ev.target;
+  if (el.id === 'q') { S.q = el.value; listLayers(); }
+  else if (el.dataset.op) { const l = S.layers.find(l => l.id === el.dataset.op); l.op = el.value / 100; applyOpacity(l); save(); }
+  else if (el.id === 'ex') { S.ex = +el.value; el.nextElementSibling.textContent = S.ex + '×'; terrain(map); if (mapB) terrain(mapB); save(); }
 });
 body.addEventListener('submit', ev => {
   ev.preventDefault(); const f = new FormData(ev.target);
-  try { const e = parseCustom(f.get('url'), f.get('name').trim()); store.set('custom', [...store.get('custom', []), e]); entries.set(e.id, e); S.open.add('custom'); toggleLayer(e.id); renderPanel(); toast(`已加入「${e.t}」`); }
-  catch (e) { toast(e instanceof TypeError ? '網址格式不正確' : e.message, 5000); }
+  try { const e = parseCustom(f.get('url'), f.get('name').trim()); store.set('custom', [...store.get('custom', []), e]); entries.set(e.id, e); S.open.add('custom'); toggleLayer(e.id); renderPanel(); toast(t('custom.added', { name: e.t })); }
+  catch (e) { toast(e instanceof TypeError ? t('custom.badUrl') : e.message, 5000); }
 });
 
 function runScene(id) {
@@ -317,71 +321,72 @@ async function runProfile(line, fit) {
     const p = await buildProfile(line, theme.profile.buffer, theme); if (r !== run || S.tab !== 'profile') return;
     drawProfile($('#chart'), p, c => { if (!c) { hoverPt?.remove(); hoverPt = null; return; } (hoverPt ??= new maplibregl.Marker({ color: '#0a6587', scale: .8 }).setLngLat(c).addTo(map)).setLngLat(c); });
     const z = p.line.map(q => q.z), kinds = Object.keys(WELL).filter(k => p.wells.some(w => w.kind === k));
-    $('#chartInfo').innerHTML = `<div class="legend">${p.springs.length ? '<span><i style="background:var(--spring);border-radius:50% 50% 50% 50%/70% 70% 30% 30%"></i>湧泉・水井・水堀</span>' : ''}${kinds.map(k => `<span><i style="background:var(--${k});width:4px;height:15px"></i>${WELL[k].t}</span>`).join('')}${p.wells.some(w => w.wl != null) ? '<span><i style="background:var(--ink);height:2px"></i>井內水位</span>' : ''}</div>
-      <p class="note">A 到 B 全長 ${(p.len / 1000).toFixed(1)} km，最高 ${Math.round(Math.max(...z))} m，最低 ${Math.round(Math.min(...z))} m。垂直方向已放大；符號高度是各點自己的地面高程，所以可能離開剖面線。井與泉取自剖面兩側 ${theme.profile.buffer} m 內。</p>
-      ${p.wells.length + p.springs.length ? `<details class="grp"><summary>沿線井泉明細 <small>${p.wells.length + p.springs.length}</small></summary><table><thead><tr><th>名稱</th><th>類型</th><th class="n">地面 m</th><th class="n">井深 m</th></tr></thead><tbody>${[...p.springs, ...p.wells].sort((a, b) => a.d - b.d).map(o => `<tr><td>${esc(o.name)}</td><td>${esc(o.kindName || o.kind)}</td><td class="n">${Math.round(o.z)}</td><td class="n">${o.depth ?? ''}</td></tr>`).join('')}</tbody></table></details>` : '<p class="note">這條線附近沒有井或泉的資料。</p>'}`;
-  } catch (e) { console.error(e); if (r === run && $('#chart')) $('#chart').innerHTML = '<p class="note">地形高程讀取失敗，請確認網路後再選一次剖面。</p>'; }
+    $('#chartInfo').innerHTML = `<div class="legend">${p.springs.length ? '<span><i style="background:var(--spring);border-radius:50% 50% 50% 50%/70% 70% 30% 30%"></i>' + t('profile.springs') + '</span>' : ''}${kinds.map(k => `<span><i style="background:var(--${k});width:4px;height:15px"></i>${WELL[k].t}</span>`).join('')}${p.wells.some(w => w.wl != null) ? '<span><i style="background:var(--ink);height:2px"></i>' + t('profile.level') + '</span>' : ''}</div>
+      <p class="note">${t('profile.summary', { len: (p.len / 1000).toFixed(1), max: Math.round(Math.max(...z)), min: Math.round(Math.min(...z)), buffer: theme.profile.buffer })}</p>
+      ${p.wells.length + p.springs.length ? `<details class="grp"><summary>${t('profile.table')} <small>${p.wells.length + p.springs.length}</small></summary><table><thead><tr><th>${t('col.name')}</th><th>${t('col.type')}</th><th class="n">${t('col.ground')}</th><th class="n">${t('col.depth')}</th></tr></thead><tbody>${[...p.springs, ...p.wells].sort((a, b) => a.d - b.d).map(o => `<tr><td>${esc(o.name)}</td><td>${esc(value(o.kindName || o.kind))}</td><td class="n">${Math.round(o.z)}</td><td class="n">${o.depth ?? ''}</td></tr>`).join('')}</tbody></table></details>` : `<p class="note">${t('profile.empty')}</p>`}`;
+  } catch (e) { console.error(e); if (r === run && $('#chart')) $('#chart').innerHTML = `<p class="note">${t('profile.failed')}</p>`; }
 }
 
 /* ---------- identify ---------- */
 const HIDE = /^(OBJECTID|Shape|SHAPE|gic_sde|TM_?[XY]|TM2|TWD|twd|X_|Y_|CTR_|COUN_ID|TOWN_?ID|ADMICODE|DEPTID|WR_DIST|MANGT|ZONE$|RVB_NO|BASIN_NO|BASIN_ID|EXTENT|ID$|Id$|FID|ST_OLDNO|UD_|S_FROM|LONG_|LAT_|Lat$|Lng$|NAME_E|ADDR_E|TRI_NAMEE|TRINO|IMG_|path|PERIMETER|Code$|Input_FID|監造單|承辦單|井管材|儀器|Sensor|孔數|是否|異動|水位開|完鑿日|單位洩)/;
-const NAME = { NAME: '名稱', Name: '名稱', NAME_C: '站名', ST_NO: '站號', ADDR_C: '地址', TRI_NAME: '河川', STATUS: '狀態', st_status: '狀態', Status: '狀態', RV_NAME: '河川', BASIN_NAME: '流域', DRAIN_NAME: '排水', ORG_MNG: '管理單位', NOTI_NAME: '公告', NOTI_NO: '公告文號', NOTI_D: '公告日期', NOTI_DATE: '公告日期', WELL_NAME: '井名', WELL_DEPTH: '井深 (m)', DESIGN_WY: '設計出水量', D_WELL: '井深 (m)', WELL_NO: '井號', ELEV: '高程 (m)', RIVER_NAME: '河川', RES_NAME: '水庫', flood_dept: '淹水深度 (m)', CityName: '縣市', TownName: '鄉鎮', Side: '岸別', Type: '型式', River: '河川', Reach: '河段', Wra_unit: '管理單位', BANK: '岸別', MILAGE: '里程', NOTE: '備註', REMARKS: '備註', REMARK: '備註', GWZ_NAME: '地下水區', GW_ZONE: '地下水區', ZONNAME: '地下水區', ADDRESS: '地址', LEVEL0: '零點高程', CROSSRIVER: '跨河橋梁', County: '縣市', Town: '鄉鎮', DRAINAGE_A: '集水面積 (km²)', '水位高_': '水位高程 (m)', '管理單': '管理單位', '地下_1': '地下水區', '水資源': '水資源分區', '基準高_': '基準高程 (m)', '井深_m_': '井深 (m)', '所屬縣': '縣市', '所屬鄉': '鄉鎮', '靜水位_': '靜水位 (m)', '抽水量_': '抽水量', '含水_1': '含水層深度 (m)', '透水係': '透水係數', '導水係': '導水係數', depth: '井深 (m)', elev: '井頂高程 (m)', wl: '水位高程 (m)', kindName: '類型', kind: '類型' };
-const rows = p => Object.entries(p).filter(([k, v]) => !HIDE.test(k) && k !== 'name' && !(k === 'kind' && p.kindName) && v != null && !['', 'null', 'NULL', '9999', 'Null'].includes(String(v).trim())).slice(0, 16).map(([k, v]) => `<dt>${esc(NAME[k] || k.replace(/_$/, ''))}</dt><dd>${esc(v)}</dd>`).join('');
+const rows = p => Object.entries(p).filter(([k, v]) => !HIDE.test(k) && k !== 'name' && !(k === 'kind' && p.kindName) && v != null && !['', 'null', 'NULL', '9999', 'Null'].includes(String(v).trim())).slice(0, 16).map(([k, v]) => `<dt>${esc(field(k))}</dt><dd>${esc(value(v))}</dd>`).join('');
 let cardRun = 0;
 function closeCard() { cardRun++; $('#card').hidden = true; document.body.classList.remove('carded'); }
 function openCard(title, sub, html) {
-  $('#card').innerHTML = `<header><div><h2>${esc(title)}</h2><p class="note" id="cardSub">${esc(sub)}</p></div><button class="icon" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${html}`;
+  $('#card').innerHTML = `<header><div><h2>${esc(title)}</h2><p class="note" id="cardSub">${esc(sub)}</p></div><button class="icon" aria-label="${t('a11y.close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${html}`;
   $('#card button').onclick = closeCard; $('#card').hidden = false; $('#card').scrollTop = 0; document.body.classList.add('carded');
 }
 map.on('click', async ev => {
   const { lng, lat } = ev.lngLat;
   if (drawing) {
     drawing.push([+lng.toFixed(5), +lat.toFixed(5)]); drawLine(drawing);
-    if (drawing.length === 2) { const l = drawing; drawing = null; if (Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) < .002) { toast('兩點太近，請重畫'); return renderPanel(); } runProfile(l); } else toast('再點終點');
+    if (drawing.length === 2) { const l = drawing; drawing = null; if (Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) < .002) { toast(t('profile.close')); return renderPanel(); } runProfile(l); } else toast(t('profile.second'));
     return;
   }
   const ids = map.getStyle().layers.filter(l => l.id.startsWith('d:') || l.id.startsWith('x:')).filter(l => l.type !== 'raster').map(l => l.id), pt = ev.point, seen = new Set(), found = [];
   if (ids.length) for (const f of map.queryRenderedFeatures([[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]], { layers: ids })) { const k = f.source.replace(/3$/, '') + (f.properties.name || '') + (f.properties.c || ''); if (!seen.has(k)) { seen.add(k); found.push(f); } }
   const wra = S.layers.filter(l => entries.get(l.id)?.k === 'wra');
   if (!found.length && !wra.length) return closeCard();
-  const r = ++cardRun, sec = f => { const e = entries.get(f.source.replace(/3$/, '')); return e?.style === 'flood' ? `<h3>淹水深度 ${FLOOD[f.properties.c - 1][0]}</h3><p class="note">24 小時 ${S.flood} mm 情境，80 m 網格</p>` : `<h3>${esc(f.properties.name || e?.t)}</h3><dl>${rows(f.properties)}</dl>`; };
+  const r = ++cardRun, sec = f => { const e = entries.get(f.source.replace(/3$/, '')); return e?.style === 'flood' ? `<h3>${t('card.flood', { depth: FLOOD[f.properties.c - 1][0] })}</h3><p class="note">${t('card.floodNote', { mm: S.flood })}</p>` : `<h3>${esc(f.properties.name || e?.t)}</h3><dl>${rows(f.properties)}</dl>`; };
   // A tall icon or column is tapped away from its ground point, so report the feature's own position.
   const at = found[0]?.geometry.type === 'Point' ? found[0].geometry.coordinates : [lng, lat];
   const first = found[0], flat = first && entries.get(first.source.replace(/3$/, ''))?.style !== 'flood';
   let html = found.slice(0, 4).map((f, i) => `<section>${i || !flat ? sec(f) : `<dl>${rows(f.properties)}</dl>`}</section>`).join('');
-  if (found.length > 4) html += `<p class="note">附近另有 ${found.length - 4} 筆，拉近地圖再點。</p>`;
-  openCard(flat ? first.properties.name || entries.get(first.source)?.t : '此處資料', `${at[1].toFixed(5)}, ${at[0].toFixed(5)}`, html + (wra.length ? '<section id="wra"><p class="note">查詢水利署圖層…</p></section>' : ''));
-  elevation(...at).then(z => { if (r === cardRun) $('#cardSub').textContent += `　地面高程約 ${Math.round(z)} m`; }).catch(() => {});
+  if (found.length > 4) html += `<p class="note">${t('card.more', { n: found.length - 4 })}</p>`;
+  openCard(flat ? first.properties.name || entries.get(first.source)?.t : t('card.here'), `${at[1].toFixed(5)}, ${at[0].toFixed(5)}`, html + (wra.length ? `<section id="wra"><p class="note">${t('card.wraBusy')}</p></section>` : ''));
+  elevation(...at).then(z => { if (r === cardRun) $('#cardSub').textContent += t('card.elevation', { z: Math.round(z) }); }).catch(() => {});
   if (!wra.length) return;
   let out;
   try {
     const b = map.getBounds(), q = new URLSearchParams({ geometry: `${lng},${lat}`, geometryType: 'esriGeometryPoint', sr: 4326, layers: 'all:' + wra.map(l => l.id.slice(2)), tolerance: 14, mapExtent: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(), imageDisplay: `${innerWidth},${innerHeight},96`, returnGeometry: false, f: 'json' });
     const d = await (await fetch(`${WRA}/identify?${q}`)).json(), res = d.results || [];
-    out = res.length ? res.slice(0, 5).map(x => `<section><h3>${esc(entries.get('w:' + x.layerId)?.t || x.layerName)}</h3><dl>${rows(x.attributes)}</dl></section>`).join('') : '<p class="note">水利署圖層在這一點沒有資料。</p>';
-  } catch { out = '<p class="note">水利署伺服器沒有回應，請稍後再點一次。</p>'; }
+    out = res.length ? res.slice(0, 5).map(x => `<section><h3>${esc(entries.get('w:' + x.layerId)?.t || x.layerName)}</h3><dl>${rows(x.attributes)}</dl></section>`).join('') : `<p class="note">${t('card.wraEmpty')}</p>`;
+  } catch { out = `<p class="note">${t('card.wraFailed')}</p>`; }
   if (r === cardRun) $('#wra').outerHTML = `<section>${out}</section>`;
 });
 
 /* ---------- state in URL ---------- */
 let saveT, ready = false;
-function save() {
-  if (!ready) return; clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    const c = map.getCenter(), h = new URLSearchParams({ t: theme.id, m: S.mode, v: [c.lng.toFixed(5), c.lat.toFixed(5), map.getZoom().toFixed(2), map.getBearing().toFixed(0), map.getPitch().toFixed(0)].join(), b: S.base, e: S.ex, f: S.flood });
-    if (S.hist) { h.set('h', S.hist); h.set('o', S.histOp); }
-    const ls = S.layers.filter(l => !l.id.startsWith('x:')).map(l => l.id); if (ls.length) h.set('l', ls.join());
-    if (S.cmp) h.set('c', S.cmp); if (S.bld) h.set('bld', 1); if (hash.has('debug')) h.set('debug', 1);
-    history.replaceState(null, '', '#' + h);
-  }, 350);
+function save() { if (!ready) return; clearTimeout(saveT); saveT = setTimeout(writeUrl, 350); }
+function writeUrl() {
+  const c = map.getCenter(), h = new URLSearchParams({ t: theme.id, m: S.mode, v: [c.lng.toFixed(5), c.lat.toFixed(5), map.getZoom().toFixed(2), map.getBearing().toFixed(0), map.getPitch().toFixed(0)].join(), b: S.base, e: S.ex, f: S.flood });
+  if (S.hist) { h.set('h', S.hist); h.set('o', S.histOp); }
+  const ls = S.layers.map(l => l.id); if (ls.length) h.set('l', ls.join());
+  if (S.cmp) h.set('c', S.cmp); if (S.bld) h.set('bld', 1); if (hash.has('lang')) h.set('lang', lang.id); if (hash.has('debug')) h.set('debug', 1);
+  history.replaceState(null, '', '#' + h);
 }
 map.on('moveend', save);
 
 $('#mode').onclick = e => { const m = e.target.dataset.mode; if (m && m !== S.mode) { S.scene = null; setMode(m); } };
 $('#themeTitle').textContent = theme.title; $('#themeSub').textContent = theme.subtitle;
 if (themes.length > 1) {
-  const s = $('#themeSel'); s.hidden = false; s.innerHTML = themes.map(t => `<option value="${esc(t.id)}"${t.id === theme.id ? ' selected' : ''}>${esc(t.t)}</option>`).join('');
+  const s = $('#themeSel'); s.hidden = false; s.innerHTML = themes.map(x => `<option value="${esc(x.id)}"${x.id === theme.id ? ' selected' : ''}>${esc(themeName(x))}</option>`).join('');
   s.onchange = () => { location.hash = 't=' + s.value; location.reload(); };
 }
+
+$('#langCode').textContent = lang.short;
+$('#langSel').innerHTML = languages.map(l => `<option value="${esc(l.id)}" lang="${esc(l.htmlLang)}"${l === lang ? ' selected' : ''}>${esc(l.name)}</option>`).join('');
+$('#langSel').onchange = e => { clearTimeout(saveT); if (ready) writeUrl(); switchTo(e.target.value); };
 
 map.on('load', () => {
   addIcons(map); ready = true; map.setPadding(sheetPad());

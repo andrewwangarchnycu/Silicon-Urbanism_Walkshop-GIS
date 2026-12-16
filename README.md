@@ -1,5 +1,7 @@
 # 水圖層 — 臺灣水資源 GIS 與百年歷史地圖
 
+*Water resource GIS layers and a century of historical maps of Taiwan. The site is available in Traditional Chinese and English.*
+
 給 iPad 與 iPhone 用的網頁地圖（PWA）。第一個主題是臺中**大肚山**。
 
 網址：https://andrewwangarchnycu.github.io/Silicon-Urbanism_Walkshop-GIS/
@@ -11,6 +13,7 @@
 - **圖層目錄**：310 個公開圖層，可搜尋，也可貼網址加入自己的圖層。
 - **地形水文剖面**：選預設線或在地圖上點兩下，井與泉會投影到剖面。
 - **點選查詢**：點地圖查井、泉、測站與水利署圖層的屬性。
+- **中英雙語**：依裝置語言自動選擇，標題旁可切換，會保留目前畫面。網址加 `#lang=en` 可直接開英文版。
 - **分享**：網址會記住目前的視角與圖層。
 
 ## 部署
@@ -27,6 +30,29 @@
 4. 要離線可用，把新檔案加進 `sw.js` 的 `FILES`。
 
 `local` 的 `style` 可用 `springs`、`wells`、`flood`、`stations`、`line`。
+
+## 新增語言
+
+不用改主程式。以日文為例：
+
+1. 複製 `i18n/en/` 成 `i18n/ja/`，翻譯裡面的檔案：
+
+   | 檔案 | 內容 | 必要 |
+   |---|---|---|
+   | `ui.json` | 介面文字、欄位名、常見資料值 | 是 |
+   | `manifest.webmanifest` | 加到主畫面時的名稱 | 是 |
+   | `layers.json` | 310 個圖層名稱 | 否 |
+   | `theme-<主題>.json` | 主題標題、情境、視角 | 否 |
+   | `data-<主題>.json` | 湧泉、河川等名稱與說明 | 否 |
+
+2. 在 `i18n/index.json` 加一筆：
+   `{ "id": "ja", "name": "日本語", "short": "日", "htmlLang": "ja", "dir": "ltr", "match": ["ja"], "fallback": "en" }`
+3. 執行 `python tools/check_i18n.py`，會列出缺漏與錯誤。
+4. 要離線可用，把新檔案加進 `sw.js`。
+
+沒翻到的文字會依 `fallback` 退回英文，再退回中文，所以可以分批翻譯。`{name}` 這類大括號要原樣保留。中文是原始語言，圖層與主題的中文直接寫在 `data/` 與 `themes/`。`bases` 可指定該語言使用的底圖。
+
+新增主題時，也要為各語言加上 `theme-<id>.json`（可選 `data-<id>.json`）。
 
 ## 資料來源
 

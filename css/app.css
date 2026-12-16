@@ -44,6 +44,12 @@ h1, h2, h3, p { margin: 0; }
 #mode button { min-width: 46px; height: 44px; border-radius: 7px; font-weight: 600; }
 #mode button[aria-pressed=true] { background: var(--water); color: var(--water-ink); }
 
+#lang { position: relative; display: flex; align-items: center; gap: 4px; padding: 0 11px; font-size: 14px; font-weight: 600; }
+#lang svg { width: 20px; height: 20px; }
+#lang select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+#lang:focus-within { outline: 3px solid var(--water); outline-offset: 2px; }
+html:not([data-ready]) :is(#top, #tabs, #timeline) { visibility: hidden; }
+
 /* tab bar */
 #tabs { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; background: var(--surface); border-top: 1px solid var(--rule); padding: 0 var(--sar) var(--sab) var(--sal); }
 #tabs button { flex: 1; height: var(--tabs); display: grid; place-items: center; align-content: center; gap: 1px; font-size: 12px; color: var(--muted); }
@@ -151,6 +157,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 #mapB .maplibregl-control-container { display: none; }
 body.sheet #timeline, body.sheet .maplibregl-ctrl-bottom-right, body.carded #timeline { visibility: hidden; }
 
+@media (max-width: 739px) { .chips:has(+ #chart) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px; } .chips:has(+ #chart) .pill { flex: none; } }
+@media (max-width: 480px) { #brand { padding: 6px 12px; } #brand h1 { font-size: 17px; line-height: 1.2; letter-spacing: .02em; max-width: 5em; } #lang { padding: 0 9px; } #lang svg { display: none; } }
 @media (max-width: 400px) { #brand p { display: none; } #brand { display: flex; align-items: center; } }
 /* iPhone landscape */
 @media (max-height: 480px) { #panel { height: calc(100dvh - var(--tabs) - var(--sab) - 70px); } #brand p { display: none; } #brand { display: flex; align-items: center; } }
@@ -169,4 +177,6 @@ body.sheet #timeline, body.sheet .maplibregl-ctrl-bottom-right, body.carded #tim
   .maplibregl-ctrl-top-right { top: calc(var(--sat) + 4px); }
   body.sheet #timeline, body.sheet .maplibregl-ctrl-bottom-right, body.carded #timeline { visibility: visible; }
 }
+:root:lang(en) body { font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+:root:lang(en) #brand h1 { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,0 +1,36 @@
+{
+  "text": {
+    "app.title": "水圖層 — 大肚山水資源與百年歷史地圖",
+    "app.short": "水圖層",
+    "app.description": "臺灣水資源 GIS 圖層與百年歷史地圖，2D／3D 切換。第一個主題：臺中大肚山。",
+    "a11y.map": "地圖", "a11y.swipe": "今昔對照分隔線", "a11y.theme": "切換主題", "a11y.mode": "檢視模式", "a11y.lang": "語言", "a11y.timeline": "歷史地圖年代", "a11y.years": "年代", "a11y.panel": "控制面板", "a11y.closePanel": "關閉面板", "a11y.tabs": "功能", "a11y.close": "關閉",
+    "tab.scenes": "導覽", "tab.layers": "圖層", "tab.view": "立體", "tab.profile": "剖面", "tab.about": "說明",
+    "title.scenes": "導覽", "title.layers": "圖層", "title.view": "立體與底圖", "title.profile": "地形水文剖面", "title.about": "說明與資料來源",
+    "time.play": "依年代播放", "time.stop": "停止播放", "time.opacity": "歷史地圖透明度", "time.compare": "對照", "time.today": "今日", "time.todayBase": "今日：{base}", "time.compareHint": "左：歷史地圖　右：今日航照",
+    "base.gray": "灰階地圖", "base.emap": "電子地圖", "base.photo": "正射影像", "base.relief": "地形渲染", "base.none": "無底圖",
+    "well.obs": "地下水觀測井", "well.drought": "抗旱井", "well.quality": "地下水質監測井",
+    "flood.1": "0.3–0.5 m", "flood.2": "0.5–1 m", "flood.3": "1–2 m", "flood.4": "2–3 m", "flood.5": "3 m 以上", "flood.rain": "24 小時累積雨量",
+    "group.theme": "主題圖層", "group.history": "百年歷史地圖", "group.river": "河川與流域", "group.station": "水文測站", "group.ground": "地下水與地層下陷", "group.supply": "水庫與水源保護", "group.irrigation": "灌溉渠道", "group.flood": "淹水與防洪排水", "group.coast": "海岸", "group.geo": "地形與地質敏感", "group.land": "土地利用與界線", "group.custom": "我加入的圖層",
+    "scenes.intro": "從一個問題開始看這座台地。點選後會切換地圖、圖層與視角。", "scenes.share": "分享目前畫面", "share.copied": "已複製連結", "share.failed": "無法分享，請直接複製網址列",
+    "layers.active": "使用中", "layers.bad": "來源沒有回應", "layers.opacity": "{name} 透明度", "layers.remove": "移除 {name}", "layers.catalogue": "圖層目錄", "layers.search": "搜尋圖層", "layers.searchHint": "搜尋圖層，例如：地下水、堡圖", "layers.area": "{theme}範圍", "layers.all": "全臺灣", "layers.none": "沒有符合「{q}」的圖層。", "layers.tryAll": "試試切換到「全臺灣」。",
+    "custom.title": "加入自己的圖層", "custom.help": "貼上 XYZ 圖磚、WMS（含 LAYERS=）、ArcGIS MapServer 或 GeoJSON 網址。來源須為 https 且允許跨網域讀取。只存在這台裝置。", "custom.name": "圖層名稱", "custom.url": "圖層網址", "custom.add": "加入圖層", "custom.clear": "清除全部自訂圖層", "custom.added": "已加入「{name}」", "custom.badUrl": "網址格式不正確", "custom.https": "網址必須是 https://", "custom.unknown": "無法辨識。請貼含 {z}/{x}/{y} 的圖磚、ArcGIS MapServer、GeoJSON，或帶 LAYERS= 的 WMS 網址",
+    "view.base": "底圖", "view.flat": "目前為 2D。切到 3D 後，地圖會鋪在地形上，井深與淹水深度會立起來。", "view.to3d": "切換到 3D", "view.terrain": "地形", "view.exaggeration": "垂直誇張", "view.buildings": "3D 建物", "view.buildingsNote": "OpenStreetMap，拉近後顯示", "view.buildingsZoom": "拉近到街區尺度就會出現建物", "view.cameras": "視角", "view.data": "資料視覺化",
+    "view.note": "3D 時，淹水柱高為代表水深的 {flood} 倍，井柱高為井深的 {well} 倍。井柱往上立，是為了看得見；實際是往地下延伸，真實關係請看「剖面」。",
+    "profile.draw": "自己畫一條", "profile.drawing": "請在地圖點兩下…", "profile.drawHelp": "在地圖上點起點，再點終點。", "profile.first": "點選剖面起點", "profile.second": "再點終點", "profile.close": "兩點太近，請重畫", "profile.busy": "計算中…", "profile.failed": "地形高程讀取失敗，請確認網路後再選一次剖面。",
+    "profile.springs": "湧泉・水井・水堀", "profile.level": "井內水位", "profile.axis": "高程 m", "profile.aria": "地形剖面，全長 {len} 公里，最高 {max} 公尺", "profile.tip": "{name}（{kind}）",
+    "profile.summary": "A 到 B 全長 {len} km，最高 {max} m，最低 {min} m。垂直方向已放大；符號高度是各點自己的地面高程，所以可能離開剖面線。井與泉取自剖面兩側 {buffer} m 內。",
+    "profile.table": "沿線井泉明細", "profile.empty": "這條線附近沒有井或泉的資料。", "col.name": "名稱", "col.type": "類型", "col.ground": "地面 m", "col.depth": "井深 m",
+    "card.here": "此處資料", "card.elevation": "　地面高程約 {z} m", "card.flood": "淹水深度 {depth}", "card.floodNote": "24 小時 {mm} mm 情境，80 m 網格", "card.more": "附近另有 {n} 筆，拉近地圖再點。", "card.wraBusy": "查詢水利署圖層…", "card.wraEmpty": "水利署圖層在這一點沒有資料。", "card.wraFailed": "水利署伺服器沒有回應，請稍後再點一次。",
+    "error.source": "「{name}」的來源伺服器沒有回應，稍後再試", "error.layer": "「{name}」載入失敗", "error.base": "底圖", "error.dem": "地形高程",
+    "about.intro": "以步行工作坊為目的製作的水資源圖台。圖層直接連到各機關的公開服務，內容與更新以原單位為準，不能作為工程、防災或產權依據。",
+    "about.sources": "資料來源", "about.sourceList": "經濟部水利署 GIC 公開圖資服務（{wra} 層）\n農業部農田水利署 灌排渠道系統圖\n內政部國土測繪中心 WMTS\n臺中市政府都市發展局 大肚台地湧泉水井水堀調查（政府資料開放授權）\n中央研究院 GIS 專題中心 臺灣／臺中百年歷史地圖（{history} 幅）\nOpenStreetMap 貢獻者、OpenFreeMap（建物）\nAWS Terrain Tiles（地形高程）",
+    "about.caution": "使用時請留意", "about.cautionText": "歷史地圖經後人對位，與今日地形會有數十公尺誤差。湧泉調查約為 2020 年前後公開，部分湧泉已乾涸。主題圖層的淹水潛勢、井位與河川以 2026 年 12 月擷取的快照繪製；圖層目錄內的水利署圖層則為即時連線。剖面上的井與泉是把沿線 {buffer} 公尺內的點投影到線上。",
+    "about.language": "",
+    "about.install": "加到主畫面", "about.installText": "在 iPhone 或 iPad 的 Safari 點「分享」，選「加入主畫面」，就能全螢幕開啟。看過的圖磚會暫存，收訊不佳時仍可檢視。"
+  },
+  "themes": {},
+  "values": {},
+  "fields": {
+    "name_src": "原名", "NAME": "名稱", "Name": "名稱", "NAME_C": "站名", "ST_NO": "站號", "ADDR_C": "地址", "TRI_NAME": "河川", "STATUS": "狀態", "st_status": "狀態", "Status": "狀態", "RV_NAME": "河川", "BASIN_NAME": "流域", "DRAIN_NAME": "排水", "ORG_MNG": "管理單位", "NOTI_NAME": "公告", "NOTI_NO": "公告文號", "NOTI_D": "公告日期", "NOTI_DATE": "公告日期", "WELL_NAME": "井名", "WELL_DEPTH": "井深 (m)", "DESIGN_WY": "設計出水量", "D_WELL": "井深 (m)", "WELL_NO": "井號", "ELEV": "高程 (m)", "RIVER_NAME": "河川", "RES_NAME": "水庫", "flood_dept": "淹水深度 (m)", "CityName": "縣市", "TownName": "鄉鎮", "Side": "岸別", "Type": "型式", "River": "河川", "Reach": "河段", "Wra_unit": "管理單位", "BANK": "岸別", "MILAGE": "里程", "NOTE": "備註", "REMARKS": "備註", "REMARK": "備註", "GWZ_NAME": "地下水區", "GW_ZONE": "地下水區", "ZONNAME": "地下水區", "ADDRESS": "地址", "LEVEL0": "零點高程", "CROSSRIVER": "跨河橋梁", "County": "縣市", "Town": "鄉鎮", "DRAINAGE_A": "集水面積 (km²)", "水位高_": "水位高程 (m)", "管理單": "管理單位", "地下_1": "地下水區", "水資源": "水資源分區", "基準高_": "基準高程 (m)", "井深_m_": "井深 (m)", "所屬縣": "縣市", "所屬鄉": "鄉鎮", "靜水位_": "靜水位 (m)", "抽水量_": "抽水量", "含水_1": "含水層深度 (m)", "透水係": "透水係數", "導水係": "導水係數", "depth": "井深 (m)", "elev": "井頂高程 (m)", "wl": "水位高程 (m)", "kindName": "類型", "kind": "類型"
+  }
+}

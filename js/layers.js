@@ -1,15 +1,15 @@
 // Layer factory: turns catalogue entries into MapLibre sources and layers.
+import { t, lang, value, loadData } from './i18n.js';
 export const WRA = 'https://maps.wra.gov.tw/arcgis/rest/services/WMS/GIC_WMS/MapServer';
 const NLSC = id => `https://wmts.nlsc.gov.tw/wmts/${id}/default/GoogleMapsCompatible/{z}/{y}/{x}`;
-const NLSC_ATTR = '<a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">內政部國土測繪中心</a>';
+const nlsc = value('內政部國土測繪中心');
 
+const base = (key, id, mz) => { const o = lang.bases?.[key] || {}; return { t: t('base.' + key), u: id && NLSC(o.id || id), mz, gray: o.gray }; };
 export const BASES = {
-  gray: { t: '灰階地圖', u: NLSC('EMAP01'), mz: 19 },
-  emap: { t: '電子地圖', u: NLSC('EMAP5'), mz: 19 },
-  photo: { t: '正射影像', u: NLSC('PHOTO2'), mz: 19 },
-  relief: { t: '地形渲染', u: NLSC('MOI_SHADERMAP'), mz: 17 },
-  none: { t: '無底圖' }
+  gray: base('gray', 'EMAP01', 19), emap: base('emap', 'EMAP5', 19), photo: base('photo', 'PHOTO2', 19), relief: base('relief', 'MOI_SHADERMAP', 17), none: base('none')
 };
+export const baseSource = b => ({ type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: `<a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">${esc(nlsc)}</a>` });
+export const baseLayer = b => ({ id: 'base', type: 'raster', source: 'base', paint: b.gray ? { 'raster-saturation': -1, 'raster-contrast': -.15, 'raster-brightness-min': .25 } : {} });
 export const DEM = {
   type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 14,
   tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -17,13 +17,13 @@ export const DEM = {
 };
 
 export const WELL = {
-  obs: { t: '地下水觀測井', c: '#257de0' },
-  drought: { t: '抗旱井', c: '#f47230' },
-  quality: { t: '地下水質監測井', c: '#00b894' }
+  obs: { t: t('well.obs'), c: '#257de0' },
+  drought: { t: t('well.drought'), c: '#f47230' },
+  quality: { t: t('well.quality'), c: '#00b894' }
 };
 // class 1-5 of the WRA flood-potential map: label, representative depth (m), colour
 export const FLOOD = [
-  ['0.3–0.5 m', .4, '#b5d4f4'], ['0.5–1 m', .75, '#7fb2e8'], ['1–2 m', 1.5, '#4189d6'], ['2–3 m', 2.5, '#1c5fae'], ['3 m 以上', 4, '#0d366b']
+  [t('flood.1'), .4, '#b5d4f4'], [t('flood.2'), .75, '#7fb2e8'], [t('flood.3'), 1.5, '#4189d6'], [t('flood.4'), 2.5, '#1c5fae'], [t('flood.5'), 4, '#0d366b']
 ];
 export const FLOOD_X = 60, WELL_X = 5; // vertical exaggeration of thematic 3D marks
 
@@ -38,8 +38,8 @@ export function baseStyle(baseId = 'gray') {
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6e7' } }]
   };
   if (b?.u) {
-    s.sources.base = { type: 'raster', tiles: [b.u], tileSize: 256, maxzoom: b.mz, attribution: NLSC_ATTR };
-    s.layers.push({ id: 'base', type: 'raster', source: 'base' });
+    s.sources.base = baseSource(b);
+    s.layers.push(baseLayer(b));
   }
   for (const a of ['a-base', 'a-hist', 'a-raster', 'a-line', 'a-3d', 'a-top'])
     s.layers.push({ id: a, type: 'background', layout: { visibility: 'none' }, paint: { 'background-opacity': 0 } });
@@ -47,7 +47,7 @@ export function baseStyle(baseId = 'gray') {
 }
 
 export function rasterSource(e) {
-  const s = { type: 'raster', attribution: e.org ? esc(e.org) : '' };
+  const s = { type: 'raster', attribution: e.org ? esc(value(e.org)) : '' };
   if (e.k === 'wra' || e.k === 'arcgis') {
     const root = e.k === 'wra' ? WRA : e.u, show = e.k === 'wra' ? `&layers=show:${e.id.slice(2)}` : '';
     s.tiles = [`${root}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=1024,1024&dpi=192&format=png32&transparent=true${show}&f=image`];
@@ -79,16 +79,16 @@ const halo = { 'text-color': '#14272e', 'text-halo-color': '#fff', 'text-halo-wi
 
 // Returns layer specs for a themed vector layer. `is3d` picks flat or extruded marks.
 export async function addLocal(map, e, st) {
-  const is3d = st.mode === '3d', src = e.id, d = await getJSON(e.file), have = map.getSource(src);
+  const is3d = st.mode === '3d', src = e.id, d = await loadData(e), have = map.getSource(src);
   if (e.style === 'flood') {
     const g = floodCells(d, st.flood);
-    have ? have.setData(g) : map.addSource(src, { type: 'geojson', data: g, attribution: esc(e.org) });
+    have ? have.setData(g) : map.addSource(src, { type: 'geojson', data: g, attribution: esc(value(e.org)) });
     const color = ['match', ['get', 'c'], ...FLOOD.flatMap((f, i) => [i + 1, f[2]]), '#888'];
     return is3d
       ? [['a-3d', { id: src + '/a', type: 'fill-extrusion', source: src, paint: { 'fill-extrusion-color': color, 'fill-extrusion-height': ['*', ['get', 'h'], FLOOD_X], 'fill-extrusion-opacity': .88 } }]]
       : [['a-line', { id: src + '/a', type: 'fill', source: src, paint: { 'fill-color': color, 'fill-opacity': .8, 'fill-antialias': false } }]];
   }
-  if (!have) map.addSource(src, { type: 'geojson', data: d, attribution: esc(e.org) });
+  if (!have) map.addSource(src, { type: 'geojson', data: d, attribution: esc(value(e.org)) });
   if (e.style === 'wells') {
     const out = [];
     if (is3d) {
@@ -125,12 +125,12 @@ export function addIcons(map) {
 // Accept a pasted URL and describe it as a catalogue entry.
 export function parseCustom(url, name) {
   const u = new URL(url.trim());
-  if (u.protocol !== 'https:') throw new Error('網址必須是 https://');
+  if (u.protocol !== 'https:') throw new Error(t('custom.https'));
   const raw = decodeURI(u.href), e = { id: 'x:' + Date.now().toString(36), t: name || u.hostname, org: u.hostname, g: 'custom' };
   if (/\{z\}/.test(raw)) return { ...e, k: 'xyz', u: raw, mz: 19 };
   if (/\/MapServer\/?$/i.test(u.pathname)) return { ...e, k: 'arcgis', u: u.origin + u.pathname.replace(/\/$/, '') };
   if (/\.(geo)?json$/i.test(u.pathname) || /f=geojson/i.test(u.search)) return { ...e, k: 'local', style: 'line', custom: true, color: '#6a4ce2', file: u.href };
   const q = Object.fromEntries([...u.searchParams].map(([k, v]) => [k.toUpperCase(), v]));
   if (q.LAYERS) return { ...e, k: 'xyz', mz: 20, ts: 512, u: `${u.origin}${u.pathname}?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=${encodeURIComponent(q.LAYERS)}&STYLES=${encodeURIComponent(q.STYLES || '')}&SRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true` };
-  throw new Error('無法辨識。請貼含 {z}/{x}/{y} 的圖磚、ArcGIS MapServer、GeoJSON，或帶 LAYERS= 的 WMS 網址');
+  throw new Error(t('custom.unknown'));
 }

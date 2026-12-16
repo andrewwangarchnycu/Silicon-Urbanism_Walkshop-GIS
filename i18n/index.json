@@ -1,0 +1,8 @@
+{
+  "default": "zh-Hant",
+  "languages": [
+    { "id": "zh-Hant", "name": "繁體中文", "short": "中", "htmlLang": "zh-Hant-TW", "dir": "ltr", "match": ["zh"], "fallback": null },
+    { "id": "en", "name": "English", "short": "EN", "htmlLang": "en", "dir": "ltr", "match": ["en", "*"], "fallback": "zh-Hant",
+      "bases": { "emap": { "id": "EMAP8" }, "gray": { "id": "EMAP8", "gray": true } } }
+  ]
+}
