@@ -20,6 +20,7 @@
     { "id": "d:stations", "t": "現存水文測站（水位／流量／含沙量／雨量）", "org": "經濟部水利署", "style": "stations", "file": "data/dadu-stations.geojson" },
     { "id": "d:ctsp-water", "t": "中科台中園區水資源（放流口・取水・水道・滯洪池）", "org": "中科管理局、OpenStreetMap", "style": "ctsp-water", "file": "data/dadu-ctsp-water.geojson" },
     { "id": "d:ctsp-buildings", "t": "中科台中園區：台積電廠區與周邊建物", "org": "OpenStreetMap", "style": "ctsp-buildings", "file": "data/dadu-ctsp-buildings.geojson" },
+    { "id": "d:ctsp-power", "t": "中科台中園區電力設施與用地範圍", "org": "台電、中科管理局、OpenStreetMap", "style": "ctsp-power", "file": "data/dadu-ctsp-power.geojson" },
     { "id": "d:power", "t": "中部電力設施（發電・輸電・變電）", "org": "台電、OpenStreetMap", "style": "power", "file": "data/dadu-power.geojson" },
     { "id": "d:power-buildings", "t": "台中發電廠建物與中部電廠範圍", "org": "台電、OpenStreetMap、國土測繪中心", "style": "power-buildings", "file": "data/dadu-power-buildings.geojson" }
   ],
@@ -57,7 +58,9 @@
     { "id": "ctsp", "t": "中科台中園區", "center": [120.613, 24.2095], "zoom": 14.3, "pitch": 55, "bearing": 20, "ground": true },
     { "id": "ctsp-out", "t": "中科放流口與烏溪", "center": [120.5395, 24.1333], "zoom": 14.5, "pitch": 50, "bearing": 60, "ground": true },
     { "id": "power", "t": "中部電力全區", "center": [120.72, 24.16], "zoom": 9.3, "pitch": 45, "bearing": 0 },
-    { "id": "tpp", "t": "台中發電廠", "center": [120.4805, 24.2145], "zoom": 14.4, "pitch": 58, "bearing": 35, "ground": true }
+    { "id": "tpp", "t": "台中發電廠", "center": [120.4805, 24.2145], "zoom": 14.4, "pitch": 58, "bearing": 35, "ground": true },
+    { "id": "ctsp-in", "t": "中科引水路線", "center": [120.685, 24.232], "zoom": 11.6, "pitch": 40, "bearing": 0 },
+    { "id": "ctsp-power", "t": "中科電力設施", "center": [120.611, 24.208], "zoom": 13.6, "pitch": 45, "bearing": 10, "ground": true }
   ],
   "scenes": [
     { "id": "walk", "t": "12/16 走讀路線", "d": "五個中巴停車點，從山頂的水堀與古井，一路走到山腳的湧泉和溪流。", "mode": "2d", "hist": null, "layers": ["d:springs", "d:walk"], "base": "osm", "view": { "center": [120.5715, 24.188], "zoom": 12.4 } },
@@ -68,6 +71,8 @@
     { "id": "ground", "t": "看不見的地下水", "d": "每口井以井深為高度立在地表。柱子越高，井鑿得越深。", "mode": "3d", "hist": null, "layers": ["d:wells", "d:springs"], "base": "photo", "cam": 3 },
     { "id": "flood", "t": "暴雨落在山腳", "d": "24 小時 650 mm 情境的淹水潛勢，以立體水深呈現。", "mode": "3d", "hist": null, "layers": ["d:flood", "d:rivers"], "flood": "650", "base": "gray", "cam": 1 },
     { "id": "ctsp", "t": "晶圓廠的水，從哪來往哪去", "d": "台積電廠區與中科的水路：自來水與再生水進園區，雨水進滯洪池，廢水處理後走專管，一路排到烏溪。", "mode": "3d", "hist": null, "layers": ["d:ctsp-buildings", "d:ctsp-water"], "base": "photo", "cam": 5 },
+    { "id": "ctsp-in", "t": "中科的水，沿哪條路來", "d": "自來水從石岡壩、豐原淨水場沿台 10 線與縣道 125 過來；再生水從水湳沿廣福路、中科路跨過筏子溪進園區。", "mode": "2d", "hist": null, "layers": ["d:ctsp-buildings", "d:ctsp-water"], "base": "gray", "view": { "center": [120.685, 24.232], "zoom": 11.6 } },
+    { "id": "ctsp-power", "t": "中科的電，從哪裡接進來", "d": "345 kV 線路翻過大肚山，在中科超高壓變電所降壓後送進園區。黃色是擴建二期預留的變電所用地。", "mode": "3d", "hist": null, "layers": ["d:ctsp-buildings", "d:ctsp-power"], "base": "photo", "cam": 10 },
     { "id": "power", "t": "中部的電，從哪來怎麼送", "d": "台中發電廠、大甲溪梯級水力與彰化離岸風場，經超高壓線路送進中部。立體柱越高，裝置容量越大。", "mode": "3d", "hist": null, "layers": ["d:power-buildings", "d:power"], "base": "gray", "cam": 7 },
     { "id": "tpp", "t": "台中發電廠：從煤到氣", "d": "海邊的煤場、鍋爐房與煙囪，西側是接手的燃氣新機組。", "mode": "3d", "hist": null, "layers": ["d:power-buildings", "d:power"], "base": "photo", "cam": 8 },
     { "id": "then", "t": "今昔對照", "d": "左邊 1921 年地形圖，右邊今日航照，拖動中線比較。", "mode": "2d", "hist": "h:JM25K_1921", "histOp": 1, "layers": ["d:springs"], "base": "photo", "compare": "photo" }
